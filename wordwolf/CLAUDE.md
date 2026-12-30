@@ -1,7 +1,7 @@
 # ワードウルフ（3〜6人・GMなし）
 
 通話しながら、3〜6人がそれぞれの端末で遊ぶワードウルフ。ウルフは1人で、残りは市民。
-`index.html` はFirebaseで全員の端末をつなぐ通信版、`offline.html` は通信しない合言葉の版。通信版はエミュレーターで動作を確認済みで、残りは本番のFirebaseにつなぐこと（`config.js` が `null` の間は「準備中」と出る）。
+`index.html` はFirebaseで全員の端末をつなぐ通信版、`offline.html` は通信しない合言葉の版。通信版は本番のFirebase（`game-center-fdd4e`）でも動作を確認済み。ルールを変えたら、Firebaseの画面の「ルール」にも貼り直す。
 
 ## 読む順番
 1. `docs/spec.md` 遊びのルールと、変えてはいけない演出
