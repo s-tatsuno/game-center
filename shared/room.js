@@ -17,7 +17,7 @@ const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } 
 export function party({ game, shared, draw: drawGame, acts: gameActs = {}, submit, themes }) {
   let db, uid, offset = 0, roomId = null, num = 4, name = store.get('party-name') || '', mute = !!store.get('party-mute');
   let meta, seats = {}, names = {}, online = {}, pub = {}, secret = {};
-  let pending = 0, busy = false, seen = false, linked = false, was = null, subs = [], subRound = null, roundSubs = [];
+  let pending = 0, shown = '', seen = false, linked = false, was = null, subs = [], subRound = null, roundSubs = [];
   setMute(mute);
 
   document.body.insertAdjacentHTML('beforeend', `<div id="net" role="status" hidden>接続が切れました。つなぎ直しています</div><div id="err" role="alert" hidden></div>
@@ -115,7 +115,7 @@ export function party({ game, shared, draw: drawGame, acts: gameActs = {}, submi
 
   function draw() {
     if (!roomId || pending || !loaded()) return;
-    listen();
+    listen(); shown = meta ? `${meta.round}-${meta.phase}` : '';
     if (!meta) {
       message(seen ? '部屋は解散しました。' : 'この部屋は見つかりません。URLを確かめるか、新しい部屋を作ってください。');
       $('msg').insertAdjacentHTML('beforeend', '<br><a href="#" id="fresh">新しい部屋を作る</a>');
@@ -141,25 +141,31 @@ export function party({ game, shared, draw: drawGame, acts: gameActs = {}, submi
     lobby: () => move({ num: meta.num, round: meta.round, phase: 'lobby', done: 0, wins: 0 }),
     ...Object.fromEntries(Object.entries(gameActs).map(([k, f]) => [k, b => f(g, b)])),
   };
-  const run = async f => { if (busy) return; busy = true; try { await f(); } catch { fail('うまく送れませんでした。もう一度押してください。'); } finally { busy = false; } };
+  /* 送信中に押された操作は、捨てずに順番に送る。同じボタンの連打は1回にまとめる。
+     待っている間に画面が次へ進んでいたら、古い画面での操作なので送らない */
+  let queue = Promise.resolve(); const waiting = new Set();
+  const run = (key, f) => {
+    if (waiting.has(key)) return; waiting.add(key); const seenAt = shown;
+    queue = queue.then(async () => { try { if (shown === seenAt) await f(); } catch { fail('うまく送れませんでした。もう一度押してください。'); } finally { waiting.delete(key); } });
+  };
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
-    if (b.dataset.do) run(() => acts[b.dataset.do](b));
+    if (b.dataset.do) run(b.dataset.do + (b.dataset.v || ''), () => acts[b.dataset.do](b));
     else if (b.dataset.num) {
       const k = +b.dataset.num;
       if (!roomId) { num = k; $('nums').innerHTML = nums(k); }
-      else if (k !== meta.num) run(async () => { if ([3, 4, 5].some(x => x >= k && seats[x])) fail('座っている人がいるので、この人数には減らせません。'); else await move({ num: k, round: meta.round, phase: 'lobby', done: 0, wins: 0 }); });
+      else if (k !== meta.num) run('num', async () => { if ([3, 4, 5].some(x => x >= k && seats[x])) fail('座っている人がいるので、この人数には減らせません。'); else await move({ num: k, round: meta.round, phase: 'lobby', done: 0, wins: 0 }); });
     }
   });
   document.addEventListener('submit', e => {
     e.preventDefault();
-    if (e.target.id !== 'entry') { run(() => submit(g, e.target)); return; }
+    if (e.target.id !== 'entry') { run('submit', () => submit(g, e.target)); return; }
     name = $('name').value.trim(); if (!name) { fail('名前を入れてください。'); $('name').focus(); return; }
-    store.set('party-name', name); run(() => roomId ? join() : create());
+    store.set('party-name', name); run('entry', () => roomId ? join() : create());
   });
   $('snd').onclick = () => { mute = !mute; setMute(mute); store.set('party-mute', mute); draw(); };
   /* 取り消せない操作は、5秒以内にもう一度押したときだけ行う */
-  const twice = (id, ask, f) => { const b = $(id), label = b.textContent; let t = null; b.onclick = () => { if (!t) { b.textContent = ask; t = setTimeout(() => { t = null; b.textContent = label; }, 5000); return; } clearTimeout(t); t = null; b.textContent = label; run(f); }; };
+  const twice = (id, ask, f) => { const b = $(id), label = b.textContent; let t = null; b.onclick = () => { if (!t) { b.textContent = ask; t = setTimeout(() => { t = null; b.textContent = label; }, 5000); return; } clearTimeout(t); t = null; b.textContent = label; run(id, f); }; };
   twice('abort', 'もう一度押すと、全員が待合室に戻ります', acts.lobby);
   twice('leave', 'もう一度押すと、席が空きます', async () => { const i = me(); await onDisconnect(R('online/' + i)).cancel(); await set(R('online/' + i), null); await update(R(), { ['seats/' + i]: null, ['names/' + i]: null }); });
   twice('close', 'もう一度押すと、部屋が消えます', () => remove(R()));

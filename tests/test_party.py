@@ -85,8 +85,12 @@ def monosashi(b, origin, n, query="?emu"):
     # 入力の途中でほかの人が動いても、入力欄が作り直されない
     q = t.pages[0]
     q.click("#hint"); q.keyboard.type("よなかの"); q.evaluate("document.querySelector('#hint').keep = true")
-    t.pages[1].fill("#hint", "<i>ねこ"); t.pages[1].press("#hint", "Enter")
-    t.pages[1].click("[data-do=place]"); t.every("ねこ")
+    # 送信が終わる前に次のボタンを押しても、操作が消えない
+    t.pages[1].fill("#hint", "<i>ねこ")
+    t.pages[1].evaluate("() => { document.querySelector('#hf').requestSubmit(); document.querySelector('[data-do=place]').click() }")
+    t.every("ねこ")
+    for x in t.pages:
+        x.wait_for_function("document.querySelectorAll('.line .card').length === 1")
     q.keyboard.type("おと")
     assert q.evaluate("document.querySelector('#hint').keep && document.activeElement.id === 'hint'"), "入力欄が作り直された"
     q.press("#hint", "Enter")
@@ -128,7 +132,14 @@ def isseno(b, origin, n, query="?emu"):
     answer((["鮭", "さけ", "鮭", "鮭", "<b>梅", "鮭"])[:n]); t.every("おしい！")
     t.pages[1].click("[data-do=ok]"); t.every("全員一致！")
     t.press("next"); t.every("2回遊んで2回成功")
-    t.press("skip", range(n)); t.every("2回遊んで2回成功")
+    # お題が変わる直前に出した答えは、新しいお題に送られない
+    before = t.pages[0].inner_text(".ask")
+    t.pages[0].fill("#ans", "まえのこたえ")
+    t.pages[0].evaluate("() => { document.querySelector('[data-do=skip]').click(); document.querySelector('#af').requestSubmit() }")
+    for x in t.pages:
+        x.wait_for_function("b => document.querySelector('.ask').textContent !== b", arg=before)
+    t.pages[0].wait_for_timeout(500)
+    assert "出しました" not in t.pages[0].inner_text("#stage"), "前のお題の答えが送られた"
     answer([f"ばらばら{'あいうえおか'[i]}" for i in range(n)]); t.every("みんなバラバラ")
     t.press("next"); t.every("3回遊んで2回成功")
     finish(t)
