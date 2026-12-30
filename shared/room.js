@@ -13,8 +13,9 @@ export const rand = n => { const a = new Uint32Array(1), max = Math.floor(2 ** 3
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
-/* game: フォルダー名。shared: 回ごとに全員へ見せるデータの場所。draw(g): [[名前, HTML], …] を返す。acts: data-do で呼ぶ操作 */
-export function party({ game, shared, draw: drawGame, acts: gameActs = {}, submit, themes }) {
+/* game: フォルダー名。shared: 回ごとに全員へ見せるデータの場所。draw(g): [[名前, HTML], …] を返す。
+   acts: data-do で呼ぶ、送信する操作。taps: data-tap で呼ぶ、この端末だけの操作。cards: 1人のカードの枚数を1〜3で選ばせるときの初期値 */
+export function party({ game, shared, draw: drawGame, acts: gameActs = {}, taps = {}, submit, themes, cards = 0 }) {
   let db, uid, offset = 0, roomId = null, num = 4, name = store.get('party-name') || '', mute = !!store.get('party-mute');
   let meta, seats = {}, names = {}, online = {}, pub = {}, secret = {};
   let pending = 0, shown = '', seen = false, linked = false, was = null, subs = [], subRound = null, roundSubs = [];
@@ -41,7 +42,9 @@ export function party({ game, shared, draw: drawGame, acts: gameActs = {}, submi
     try { await update(R(), { meta: next, ...more }); done = true; } catch { secret = {}; }
     pending--; draw(); return done;
   };
-  const base = phase => ({ num: meta.num, round: meta.round, phase, done: meta.done, wins: meta.wins });
+  const kept = () => cards ? { cards: meta.cards } : {};
+  const base = phase => ({ num: meta.num, round: meta.round, phase, done: meta.done, wins: meta.wins, ...kept() });
+  const lobby = (change = {}) => move({ num: meta.num, round: meta.round, phase: 'lobby', done: 0, wins: 0, ...kept(), ...change });
   const fetchOnce = (key, path) => {
     if (secret[key] !== undefined) return; secret[key] = null; const box = secret;
     (async () => { for (let i = 0; i < 20 && box === secret; i++) { try { const s = await get(R(path)); if (box === secret && s.exists()) { box[key] = s.val(); draw(); return; } } catch {} await sleep(300); } delete box[key]; })();
@@ -78,7 +81,7 @@ export function party({ game, shared, draw: drawGame, acts: gameActs = {}, submi
     const key = 'party-rooms-' + game;
     for (const id of store.get(key) || []) await remove(ref(db, `${game}/${id}`)).catch(() => {});
     const id = Array.from({ length: 12 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[rand(32)]).join('');
-    await update(ref(db, `${game}/${id}`), { info: { host: uid, createdAt: serverTimestamp() }, meta: { num, round: 0, phase: 'lobby', done: 0, wins: 0 }, 'seats/0': uid, 'names/0': name });
+    await update(ref(db, `${game}/${id}`), { info: { host: uid, createdAt: serverTimestamp() }, meta: { num, round: 0, phase: 'lobby', done: 0, wins: 0, ...(cards ? { cards } : {}) }, 'seats/0': uid, 'names/0': name });
     store.set(key, [id]); history.replaceState(null, '', '#r=' + id); enterRoom(id);
   };
   const join = async () => {
@@ -106,8 +109,8 @@ export function party({ game, shared, draw: drawGame, acts: gameActs = {}, submi
   const g = {
     get meta() { return meta; }, get me() { return me(); }, get pub() { return pub; }, get secret() { return secret; }, get online() { return online; }, get linked() { return linked; },
     now, all, nm, people, score, theme, fail, fetchOnce, move, base, redraw: () => draw(),
-    /* 自分の分を書く。path は "場所/回/席" */
-    put: data => update(R(), Object.fromEntries(Object.entries(data).map(([k, v]) => [`${k}/${meta.round}/${me()}`, v]))),
+    /* 自分の分を書く。場所は "場所/回/席"。"place/1" のように書くと、その席の1番のカードの分になる */
+    put: data => update(R(), Object.fromEntries(Object.entries(data).map(([k, v]) => { const [a, c] = k.split('/'); return [`${a}/${meta.round}/${me()}${c === undefined ? '' : '/' + c}`, v]; }))),
     get: path => get(R(path)),
     next: win => move({ ...base('play'), round: meta.round + 1, done: meta.done + 1, wins: meta.wins + (win ? 1 : 0) }),
     skip: () => move({ ...base('play'), round: meta.round + 1 }),
@@ -129,7 +132,7 @@ export function party({ game, shared, draw: drawGame, acts: gameActs = {}, submi
     $('msg').hidden = $('entry').hidden = true; $('room').hidden = false; $('abort').hidden = p === 'lobby'; $('leave').hidden = $('close').hidden = p !== 'lobby';
     $('snd').textContent = '音：' + (mute ? 'なし' : 'あり'); $('snd').setAttribute('aria-pressed', !mute);
     if (p !== 'lobby') { view(drawGame(g)); return; }
-    view([['lobby', `<div><label for="url">このURLを送って、ほかの人を呼びます</label><div class="with url"><input id="url" readonly value="${esc(location.href)}"><button data-do="copy">コピー</button></div></div><div><label>人数</label><div class="num">${nums(meta.num)}</div></div>`],
+    view([['lobby', `<div><label for="url">このURLを送って、ほかの人を呼びます</label><div class="with url"><input id="url" readonly value="${esc(location.href)}"><button data-do="copy">コピー</button></div></div><div><label>人数</label><div class="num">${nums(meta.num)}</div></div>${cards ? `<div><label>1人のカード</label><div class="num">${[1, 2, 3].map(k => `<button data-do="cards" data-v="${k}" aria-pressed="${k === meta.cards}">${k}枚</button>`).join('')}</div></div>` : ''}`],
       ['people', people(x => seats[x] && x !== i && !online[x] ? `<button data-do="kick" data-v="${x}">席を空ける</button>` : undefined)],
       ['start', `<button class="go" data-do="start" ${full ? '' : 'disabled'}>${full ? 'はじめる' : '全員そろうまで待っています'}</button>`]]);
   }
@@ -137,8 +140,9 @@ export function party({ game, shared, draw: drawGame, acts: gameActs = {}, submi
   const acts = {
     copy: async b => { const u = $('url'); try { await navigator.clipboard.writeText(u.value); } catch { u.select(); document.execCommand('copy'); } b.textContent = 'コピー済み'; setTimeout(() => b.textContent = 'コピー', 2000); },
     kick: b => update(R(), { ['seats/' + b.dataset.v]: null, ['names/' + b.dataset.v]: null }),
-    start: () => move({ num: meta.num, round: meta.round + 1, phase: 'play', done: 0, wins: 0 }),
-    lobby: () => move({ num: meta.num, round: meta.round, phase: 'lobby', done: 0, wins: 0 }),
+    start: () => move({ num: meta.num, round: meta.round + 1, phase: 'play', done: 0, wins: 0, ...kept() }),
+    lobby: () => lobby(),
+    cards: b => lobby({ cards: +b.dataset.v }),
     ...Object.fromEntries(Object.entries(gameActs).map(([k, f]) => [k, b => f(g, b)])),
   };
   /* 送信中に押された操作は、捨てずに順番に送る。同じボタンの連打は1回にまとめる。
@@ -150,11 +154,12 @@ export function party({ game, shared, draw: drawGame, acts: gameActs = {}, submi
   };
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
-    if (b.dataset.do) run(b.dataset.do + (b.dataset.v || ''), () => acts[b.dataset.do](b));
+    if (b.dataset.tap) { taps[b.dataset.tap](g, b); draw(); }
+    else if (b.dataset.do) run(b.dataset.do + (b.dataset.v || ''), () => acts[b.dataset.do](b));
     else if (b.dataset.num) {
       const k = +b.dataset.num;
       if (!roomId) { num = k; $('nums').innerHTML = nums(k); }
-      else if (k !== meta.num) run('num', async () => { if ([3, 4, 5].some(x => x >= k && seats[x])) fail('座っている人がいるので、この人数には減らせません。'); else await move({ num: k, round: meta.round, phase: 'lobby', done: 0, wins: 0 }); });
+      else if (k !== meta.num) run('num', async () => { if ([3, 4, 5].some(x => x >= k && seats[x])) fail('座っている人がいるので、この人数には減らせません。'); else await lobby({ num: k }); });
     }
   });
   document.addEventListener('submit', e => {

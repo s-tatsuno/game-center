@@ -13,7 +13,7 @@ def token(uid):
         "iat": t, "exp": t + 3600, "auth_time": t, "firebase": {"sign_in_provider": "anonymous", "identities": {}}}) + "."
 
 
-def check(game, secret, bad_secrets, publics):
+def check(game, secret, bad_secrets, publics, extra={}):
     room = "p" + format(int(time.time() * 1000), "011d")[-11:]
 
     def call(uid, method, path, body=None):
@@ -33,7 +33,7 @@ def check(game, secret, bad_secrets, publics):
     ok = lambda u, b, l: expect(True, u, "PATCH", "", b, l)
     no = lambda u, b, l: expect(False, u, "PATCH", "", b, l)
     reads = lambda u, p, want, l: expect(want, u, "GET", p, None, l)
-    meta = lambda phase, r, done=0, wins=0, **k: {"meta": {"num": 3, "round": r, "phase": phase, "done": done, "wins": wins, **k}}
+    meta = lambda phase, r, done=0, wins=0, **k: {"meta": {"num": 3, "round": r, "phase": phase, "done": done, "wins": wins, **extra, **k}}
     seat = lambda i, u: {f"seats/{i}": u, f"names/{i}": "な"}
     now = lambda: int(time.time() * 1000)
     answer = lambda r, i, v=secret: {f"secret/{r}/{i}": v} | {f"{k}/{r}/{i}": x for k, x in publics.items()}
@@ -69,7 +69,16 @@ def check(game, secret, bad_secrets, publics):
         reads("x", f"{k}/1", False, "部屋の外から " + k)
     reads("x", "names", False, "部屋の外から名前")
     no("u0", meta("open", 1, startAt=now()), "全員そろう前に開く")
-    ok("u2", answer(1, 2), "自分の分を書く")
+    if extra:
+        no("u2", {"place/1/2/2": 5}, "枚数を超えて置く")
+        ok("u2", {"secret/1/2": secret, "place/1/2/0": 5}, "1枚だけ置く")
+        no("u0", meta("open", 1, startAt=now()), "1枚足りないまま開く")
+        no("u0", meta("open", 1, startAt=now(), cards=1), "枚数を減らして開く")
+        ok("u2", {"place/1/2/1": 6}, "2枚目を置く")
+        ok("u2", {"place/1/2/0": 7, "hint/1/2/1": "ねこ"}, "動かして、たとえる")
+        no("u2", {"hint/1/2/1": "あ" * 21}, "長すぎるたとえ")
+    else:
+        ok("u2", answer(1, 2), "自分の分を書く")
     no("x", meta("open", 1, startAt=now()), "部屋の外から開く")
     no("u0", meta("open", 1), "開始時刻なしで開く")
     t = now()
@@ -89,6 +98,6 @@ def check(game, secret, bad_secrets, publics):
     expect(True, "u1", "DELETE", "", None, "解散する")
 
 
-check("monosashi", 42, [0, 101, 3.5, "42"], {"place": 1.5})
+check("monosashi", {"0": 7, "1": 42}, [42, {"0": 0}, {"0": 101}, {"0": 3.5}, {"0": "42"}, {"0": 1, "1": 2, "2": 3}], {"place": {"0": 1.5, "1": 2.5}}, {"cards": 2})
 check("isseno", "さけ", ["", "あ" * 21, 5], {"ready": True})
 print("OK ルール", count, "件")

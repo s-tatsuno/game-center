@@ -11,10 +11,11 @@ SEATS = range(6)
 NO = {".validate": False}
 
 
-def party(game, secret, public, ready, extra_meta=None, extra_move="false"):
+def party(game, secret, public, ready, extra_meta=None, extra_move="false", cards=False):
     """shared/room.js を使うゲームの部屋。
 
     secret: 自分の答えの条件。public: 全員に見せる場所と条件。ready: 席iの準備ができた条件。
+    cards: 1人が複数のカードを持つ。値は席の下に 0〜2 番のカードごとに置く。
     """
     old = f"root.child('{game}/'+$room)"
     meta = old + ".child('meta')"
@@ -28,19 +29,28 @@ def party(game, secret, public, ready, extra_meta=None, extra_move="false"):
     step = lambda a, b: f"{m('phase')} == '{a}' && {n('phase')} == '{b}'"
     new = "newData.parent()"
     zero = f"{n('done')} == 0 && {n('wins')} == 0"
+    keep = ("num", "cards") if cards else ("num",)
     full = every(lambda i: f"({i} >= {n('num')} || {new}.child('seats/{i}').exists())")
     create = f"!data.exists() && {n('phase')} == 'lobby' && {n('round')} == 0 && {zero} && {new}.child('info/host').val() == auth.uid && !{old}.child('info').exists()"
     moves = " || ".join(f"({x})" for x in (
         f"{n('phase')} == 'lobby' && {same('round')} && {zero} && " + every(lambda i: f"({i} < {n('num')} || !{new}.child('seats/{i}').exists())"),
-        f"{step('lobby', 'play')} && {n('round')} == {m('round')} + 1 && {same('num')} && {zero} && {full}",
-        f"{step('play', 'play')} && {n('round')} == {m('round')} + 1 && {same('num', 'done', 'wins')}",
-        f"{step('play', 'open')} && {same('num', 'round', 'done', 'wins')} && newData.child('startAt').isNumber() && "
+        f"{step('lobby', 'play')} && {n('round')} == {m('round')} + 1 && {same(*keep)} && {zero} && {full}",
+        f"{step('play', 'play')} && {n('round')} == {m('round')} + 1 && {same(*keep, 'done', 'wins')}",
+        f"{step('play', 'open')} && {same(*keep, 'round', 'done', 'wins')} && newData.child('startAt').isNumber() && "
         + every(lambda i: f"({i} >= {m('num')} || ({ready(old, m('round'), i)}))"),
-        f"{step('open', 'play')} && {n('round')} == {m('round')} + 1 && {same('num')} && {n('done')} == {m('done')} + 1"
+        f"{step('open', 'play')} && {n('round')} == {m('round')} + 1 && {same(*keep)} && {n('done')} == {m('done')} + 1"
         f" && ({n('wins')} == {m('wins')} || {n('wins')} == {m('wins')} + 1)",
         extra_move.format(same=same("num", "round", "done", "wins", "startAt"), step=step("open", "open")),
     ))
     current = f"{val('phase')} == 'play' && $r == {val('round')} + ''"
+    if cards:
+        def each(rule):
+            return {".validate": "newData.hasChildren()", "$c": {".validate":
+                    f"($c == '0' || ($c == '1' && {val('cards')} > 1) || ($c == '2' && {val('cards')} > 2)) && {rule}"}}
+        extra_meta = {"cards": {".validate": "newData.val() == 1 || newData.val() == 2 || newData.val() == 3"}}
+    else:
+        def each(rule):
+            return {".validate": rule}
     number = {".validate": "newData.isNumber()"}
     room = {
         ".write": f"auth != null && !newData.exists() && ({member} || {old}.child('info/host').val() == auth.uid)",
@@ -53,7 +63,7 @@ def party(game, secret, public, ready, extra_meta=None, extra_move="false"):
         "meta": {
             ".read": "auth != null",
             ".write": f"auth != null && newData.exists() && (({create}) || ({member} && ({moves})))",
-            ".validate": "newData.hasChildren(['num', 'round', 'phase', 'done', 'wins'])",
+            ".validate": "newData.hasChildren(['num', 'round', 'phase', 'done', 'wins'" + (", 'cards'" if cards else "") + "])",
             "num": {".validate": "newData.val() == 3 || newData.val() == 4 || newData.val() == 5 || newData.val() == 6"},
             "round": number, "done": number, "wins": number, "phase": {".validate": "newData.isString()"},
             "startAt": {".validate": "newData.isNumber() && newData.val() <= now + 10000"},
@@ -75,12 +85,12 @@ def party(game, secret, public, ready, extra_meta=None, extra_move="false"):
         # 自分の答えは1回だけ書ける。ほかの人の分は、開いた後にだけ読める
         "secret": {"$r": {
             ".read": f"auth != null && {member} && ($r != {val('round')} + '' || {val('phase')} == 'open')",
-            "$s": {".read": f"auth != null && {mine}", ".write": f"auth != null && {mine} && !data.exists() && {current}", ".validate": secret},
+            "$s": {".read": f"auth != null && {mine}", ".write": f"auth != null && {mine} && !data.exists() && {current}", **each(secret)},
         }},
         "$other": NO,
     }
     for name, rule in public.items():
-        room[name] = {"$r": {".read": f"auth != null && {member}", "$s": {".write": f"auth != null && {mine} && {current}", ".validate": rule}}}
+        room[name] = {"$r": {".read": f"auth != null && {member}", "$s": {".write": f"auth != null && {mine} && {current}", **each(rule)}}}
     return room
 
 
@@ -89,7 +99,9 @@ GAMES = {
     "monosashi": party(
         "monosashi", "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100 && newData.val() % 1 == 0",
         {"hint": "newData.isString() && newData.val().length <= 20", "place": "newData.isNumber()"},
-        lambda room, r, i: f"{room}.child('place/'+{r}+'/{i}').exists() && {room}.child('secret/'+{r}+'/{i}').exists()"),
+        lambda room, r, i: " && ".join(
+            f"({k} >= {room}.child('meta/cards').val() || ({room}.child('place/'+{r}+'/{i}/{k}').exists() && {room}.child('secret/'+{r}+'/{i}/{k}').exists()))" for k in range(3)),
+        cards=True),
     "isseno": party(
         "isseno", "newData.isString() && newData.val().length > 0 && newData.val().length <= 20 && newData.parent().parent().parent().child('ready/'+$r+'/'+$s).val() == true",
         {"ready": "newData.val() == true && newData.parent().parent().parent().child('secret/'+$r+'/'+$s).exists()"},

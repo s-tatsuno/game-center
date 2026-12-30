@@ -38,7 +38,7 @@ class Table:
 
     def page(self):
         q = self.browser.new_context(viewport={"width": 360, "height": 800}).new_page()
-        q.set_default_timeout(15000)
+        q.set_default_timeout(20000)
         q.on("pageerror", lambda e: self.errors.append(str(e)))
         return q
 
@@ -57,31 +57,44 @@ class Table:
 
 
 def numbers(t):
-    out = []
-    for q in t.pages:
-        q.wait_for_function("/^[0-9]+$/.test(document.querySelector('.mine b')?.textContent)")
-        out.append(int(q.inner_text(".mine b")))
+    """全員の手札。{(席, 何枚目): 数字}"""
+    out = {}
+    for i, q in enumerate(t.pages):
+        q.wait_for_function("[...document.querySelectorAll('.hand b')].every(e => /^[0-9]+$/.test(e.textContent)) && document.querySelector('.hand b')")
+        out |= {(i, k): int(x) for k, x in enumerate(q.locator(".hand b").all_inner_texts())}
     return out
 
 
+def on_table(q, n):
+    q.wait_for_function("n => document.querySelectorAll('.line .card').length === n", arg=n)
+
+
 def arrange(t, want):
-    """want の順に並ぶよう、1人ずつ置く。"""
+    """want の順に並ぶよう、1枚ずつ置く。"""
     done = []
-    for i in range(t.n):
-        done = [x for x in want if x in done or x == i]
-        k, q = done.index(i), t.pages[i]
-        q.wait_for_function("n => document.querySelectorAll('.line .card').length === n", arg=len(done) - 1)
-        q.click(f"[data-do=place][data-v='{k}']")
-        q.wait_for_function("n => document.querySelectorAll('.line .card').length === n", arg=len(done))
-    names = [NAMES[i] for i in want]
+    for c in sorted(want):
+        done = [x for x in want if x in done or x == c]
+        i, k = c
+        q = t.pages[i]
+        on_table(q, len(done) - 1)
+        q.click(f".hand [data-v='{k}']")
+        q.wait_for_selector(f".hand [data-v='{k}'][aria-pressed=true]")
+        q.click(f"[data-do=place][data-v='{done.index(c)}']")
+        on_table(q, len(done))
+    names = [NAMES[i] for i, _ in want]
     for q in t.pages:
         q.wait_for_function("w => [...document.querySelectorAll('.line .card span')].map(e => e.textContent.replace('（あなた）', '')).join() === w", arg=",".join(names))
 
 
 def monosashi(b, origin, n, query="?emu"):
+    size = {3: 3, 4: 1, 5: 2, 6: 3}[n]
     t = Table(b, origin, "monosashi", n, query)
-    t.press("start", range(n)); t.every("あなたの数字です")
-    v = numbers(t)
+    assert t.pages[1].locator("[data-do=cards][aria-pressed=true]").inner_text() == "2枚"
+    t.pages[1].click(f"[data-do=cards][data-v='{size}']")
+    for x in t.pages:
+        x.wait_for_selector(f"[data-do=cards][data-v='{size}'][aria-pressed=true]")
+    t.press("start", range(n)); t.every("あなたのカード")
+    v = numbers(t); assert len(v) == n * size
     # 入力の途中でほかの人が動いても、入力欄が作り直されない
     q = t.pages[0]
     q.click("#hint"); q.keyboard.type("よなかの"); q.evaluate("document.querySelector('#hint').keep = true")
@@ -90,31 +103,41 @@ def monosashi(b, origin, n, query="?emu"):
     t.pages[1].evaluate("() => { document.querySelector('#hf').requestSubmit(); document.querySelector('[data-do=place]').click() }")
     t.every("ねこ")
     for x in t.pages:
-        x.wait_for_function("document.querySelectorAll('.line .card').length === 1")
+        on_table(x, 1)
     q.keyboard.type("おと")
     assert q.evaluate("document.querySelector('#hint').keep && document.activeElement.id === 'hint'"), "入力欄が作り直された"
     q.press("#hint", "Enter")
+    if size > 1:
+        # 置いたら次のカードに移る。カードを切り替えても、たとえは混ざらない
+        t.pages[1].wait_for_selector(".hand [data-v='1'][aria-pressed=true]"); assert t.pages[1].input_value("#hint") == ""
+        q.click(".hand [data-v='1']"); assert q.input_value("#hint") == ""
+        q.fill("#hint", "いぬ"); q.press("#hint", "Enter")
+        q.click(".hand [data-v='0']"); assert q.input_value("#hint") == "よなかのおと"
+        q.click(".hand [data-v='1']"); assert q.input_value("#hint") == "いぬ"
+        t.pages[1].click(".line .own button"); t.pages[1].wait_for_selector(".hand [data-v='0'][aria-pressed=true]")
     # いったん配り直して、正しい順に並べる
     t.press("skip", range(n))
-    t.pages[0].wait_for_function("document.querySelectorAll('.line .card').length === 0")
-    t.every("あなたの数字です"); assert q.input_value("#hint") == ""
     for x in t.pages:
-        x.wait_for_function("document.querySelectorAll('.line .card').length === 0")
-    v = numbers(t); good = sorted(range(n), key=lambda i: (v[i], i))
-    arrange(t, good)
-    t.pages[0].reload(); t.pages[0].wait_for_selector(".mine b"); assert numbers(t) == v, "読み込み直したら数字が変わった"
+        on_table(x, 0)
+    t.every("あなたのカード"); assert q.input_value("#hint") == ""
+    v = numbers(t)
+    arrange(t, sorted(v, key=lambda c: (v[c], c)))
+    t.pages[0].reload(); t.pages[0].wait_for_selector(".hand"); assert numbers(t) == v, "読み込み直したら数字が変わった"
+    for x, page in enumerate(t.pages):
+        shown = page.locator(".line .card:not(.own) b").all_inner_texts()
+        assert set(shown) == {"？"} and len(shown) == (n - 1) * size, "ほかの人の数字が見えている"
     t.press("open", range(n)); t.every("大成功")
-    assert [int(x) for x in t.pages[0].locator(".line .card b").all_inner_texts()] == sorted(v)
+    assert [int(x) for x in t.pages[0].locator(".line .card b").all_inner_texts()] == sorted(v.values())
     t.press("next", range(n)); t.every("1回遊んで1回成功")
     # 逆順に並べて失敗する。全部同じ数字のときだけは成功になる
     for x in t.pages:
-        x.wait_for_function("document.querySelectorAll('.line .card').length === 0")
-    v = numbers(t); worst = sorted(range(n), key=lambda i: (-v[i], i)); arrange(t, worst)
+        on_table(x, 0)
+    v = numbers(t); worst = sorted(v, key=lambda c: (-v[c], c)); arrange(t, worst)
     miss = sum(v[a] > v[c] for a, c in zip(worst, worst[1:]))
     t.press("open"); t.every(f"逆になったところが{miss}か所" if miss else "大成功")
     t.press("next"); t.every(f"2回遊んで{1 if miss else 2}回成功")
     finish(t)
-    return f"こころのものさし {n}人"
+    return f"こころのものさし {n}人・{size}枚"
 
 
 def isseno(b, origin, n, query="?emu"):

@@ -12,10 +12,11 @@
 header{padding-bottom:20px}h1{font-size:clamp(30px,8.4vw,48px)}
 .ruler{height:44px;background:var(--wood) repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 20px) 0 0/100% 14px no-repeat;border-block:3px solid var(--ink)}
 .theme h2{font-size:clamp(26px,7vw,36px)}.scale{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--wood);border-radius:10px;padding:10px 14px;font-weight:700;line-height:1.4}.scale b{display:block;font-size:22px}.scale span:last-child{text-align:right}
-.mine{display:flex;align-items:center;gap:16px}.mine b{flex:none;min-width:118px;text-align:center;background:#fff;border:3px solid var(--ink);border-radius:14px;font-size:56px;line-height:1.5;font-weight:900;font-variant-numeric:tabular-nums}
+.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hand button{background:#fff;border-width:3px;border-radius:14px;padding:6px 4px 8px}.hand b{display:block;font-size:44px;line-height:1.3;font-weight:900;font-variant-numeric:tabular-nums}.hand span{font-size:14px}.hand [aria-pressed=true]{background:var(--ink);color:#fff}
 .line{list-style:none;display:grid;gap:8px}.end{font-weight:700;text-align:center}
 .line .card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 14px 8px 8px;overflow-wrap:anywhere}
 .card b{display:grid;place-items:center;height:60px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:32px;font-weight:900;font-variant-numeric:tabular-nums}.card.up b{background:var(--wood);color:var(--ink);animation:flip .35s}.card.bad{border-color:var(--go)}.card.bad b{background:var(--go);color:#fff}
+.line .card:has(button){grid-template-columns:76px minmax(0,1fr) auto}.card button{min-height:44px;font-size:14px;padding:6px 10px}.card.own b{background:#fff;color:var(--ink);border:3px solid var(--ink)}.card.now{outline:3px solid var(--go);outline-offset:2px}
 .card span{display:block;font-size:14px;font-weight:700}.card strong{font-size:19px;font-weight:900;line-height:1.35}
 .slot{width:100%;border-style:dashed;min-height:44px;font-size:14px}
 @keyframes flip{from{transform:rotateX(90deg)}}
@@ -26,56 +27,68 @@ import { party, $, esc, rand } from '../shared/room.js';
 import { celebrate, sad, tone } from '../shared/celebrate.js';
 import { themes } from './themes.js';
 
-const STEP = 1100;                       // 1枚めくる間隔（ミリ秒）
 let drawing = '', flipped = '', finished = '';
+let hand = { round: 0, now: 0, drafts: [], first: '' };   // 選んでいるカードと、書きかけのたとえ
 
-/* 自分の数字は自分の端末で引く。ほかの端末には、めくるまで届かない。同じ数字が出たら、どちらが先でもよい */
-const drawCard = async g => {
+/* 自分の数字は自分の端末で引く。ほかの端末には、めくるまで届かない。ほかの人と同じ数字なら、どちらが先でもよい */
+const drawCards = async g => {
   const key = g.meta.round + '-' + g.me; if (drawing === key) return; drawing = key;
   try {
     const path = `secret/${g.meta.round}/${g.me}`;
-    if (!(await g.get(path)).exists() && drawing === key) await g.put({ secret: rand(100) + 1 }).catch(() => {});
+    if (!(await g.get(path)).exists() && drawing === key) {
+      const mine = new Set(); while (mine.size < g.meta.cards) mine.add(rand(100) + 1);
+      await g.put({ secret: Object.fromEntries([...mine].sort((a, b) => a - b).map((n, k) => [k, n])) }).catch(() => {});
+    }
     if (drawing === key) g.fetchOnce('mine', path);
   } catch { setTimeout(() => { if (drawing === key) { drawing = ''; g.redraw(); } }, 1500); }
 };
-const order = g => g.all().filter(i => g.pub.place[i] != null).sort((a, b) => g.pub.place[a] - g.pub.place[b] || a - b);
+/* 並べたカード。i は席、k はその人の何枚目か */
+const order = g => g.all().flatMap(i => Array.from({ length: g.meta.cards }, (_, k) => ({ i, k, at: g.pub.place[i]?.[k] }))).filter(c => c.at != null).sort((a, b) => a.at - b.at || a.i - b.i || a.k - b.k);
 const theme = g => { const [t, lo, hi] = g.theme(); return ['theme', `<div class="theme stack">${g.score()}<h2>${t}</h2><div class="scale"><span><b>1</b>${lo}</span><span><b>100</b>${hi}</span></div></div>`]; };
-const card = (g, i, n, c = '') => `<li class="card ${c}"><b>${n}</b><div><span>${esc(g.nm(i))}${i === g.me ? '（あなた）' : ''}</span><strong>${esc(g.pub.hint[i] || '（口で説明）')}</strong></div></li>`;
+const card = (g, c, n, look = '', more = '') => `<li class="card ${look}"><b>${n}</b><div><span>${esc(g.nm(c.i))}${c.i === g.me ? '（あなた）' : ''}</span><strong>${esc(g.pub.hint[c.i]?.[c.k] || '（口で説明）')}</strong></div>${more}</li>`;
+const choose = k => { hand.now = k; hand.first = hand.drafts[k] || ''; };
 
 const play = g => {
-  drawCard(g);
-  const o = order(g), others = o.filter(i => i !== g.me), placed = o.includes(g.me), all = o.length === g.meta.num;
-  const slot = k => `<li><button class="slot" data-do="place" data-v="${k}">${placed ? 'ここに移す' : '自分のカードをここに置く'}</button></li>`;
-  /* 自分のカードの両隣は、移しても変わらないので出さない */
-  const at = placed ? o.indexOf(g.me) : -1; let line = '';
-  others.forEach((i, k) => { line += k === at ? card(g, g.me, '？') : slot(k); line += card(g, i, '？'); });
-  line += others.length === at ? card(g, g.me, '？') : slot(others.length);
+  drawCards(g);
+  const r = g.meta.round, size = g.meta.cards, total = g.meta.num * size, o = order(g), mine = g.secret.mine;
+  if (hand.round !== r) hand = { round: r, now: 0, drafts: Array.from({ length: size }, (_, k) => g.pub.hint[g.me]?.[k] || ''), first: g.pub.hint[g.me]?.[0] || '' };
+  const now = hand.now, isNow = c => c.i === g.me && c.k === now, n = k => mine?.[k] ?? '…', placed = k => g.pub.place[g.me]?.[k] != null;
+  const face = c => c.i !== g.me ? card(g, c, '？') : card(g, c, n(c.k), 'own' + (isNow(c) ? ' now' : ''), isNow(c) ? '' : `<button data-tap="pick" data-v="${c.k}">動かす</button>`);
+  const slot = k => `<li><button class="slot" data-do="place" data-v="${k}">${n(now)} を${placed(now) ? 'ここに移す' : 'ここに置く'}</button></li>`;
+  /* 選んでいるカードの両隣は、移しても変わらないので出さない */
+  const at = o.findIndex(isNow), others = o.filter(c => !isNow(c)); let line = '';
+  for (let k = 0; k <= others.length; k++) line += (k === at ? face(o[at]) : slot(k)) + (others[k] ? face(others[k]) : '');
   return [theme(g),
-    ['mine', `<div class="mine"><b>${g.secret.mine ?? '…'}</b><p>あなたの数字です。数字は言わずに、大きさを言葉でたとえてください。</p></div>`],
-    ['hint' + g.meta.round, `<form id="hf"><div><label for="hint">お題に合わせてたとえると</label><div class="with"><input id="hint" maxlength="20" autocomplete="off"><button>見せる</button></div><small>通話で話すだけなら、入れなくても遊べます。</small></div></form>`],
+    ['mine', `<h3>あなたのカード</h3><div class="hand">${Array.from({ length: size }, (_, k) => `<button data-tap="pick" data-v="${k}" aria-pressed="${k === now}"><b>${n(k)}</b><span>${placed(k) ? '置いた' : 'まだ'}</span></button>`).join('')}</div><p>数字は言わずに、大きさを言葉でたとえてください。</p>`],
+    [`hint${r}-${now}`, `<form id="hf" data-card="${now}"><div><label for="hint">${size > 1 ? '選んでいるカードをたとえると' : 'お題に合わせてたとえると'}</label><div class="with"><input id="hint" maxlength="20" autocomplete="off" value="${esc(hand.first)}"><button>見せる</button></div><small>通話で話すだけなら、入れなくても遊べます。</small></div></form>`],
     ['line', `<h3>話し合って、小さい順に並べる</h3><p class="end">小さい</p><ol class="line">${line}</ol><p class="end">大きい</p>`],
-    ['open', `<button class="go" data-do="open" ${all ? '' : 'disabled'}>${all ? 'この順番でめくる' : `あと${g.meta.num - o.length}人が置くとめくれます`}</button>`],
-    ['who', g.people(i => o.includes(i) ? '<span>置いた</span>' : undefined)],
+    ['open', `<button class="go" data-do="open" ${o.length === total ? '' : 'disabled'}>${o.length === total ? 'この順番でめくる' : `あと${total - o.length}枚置くとめくれます`}</button>`],
+    ['who', g.people(i => { const c = o.filter(x => x.i === i).length; return c ? `<span>${c}枚置いた</span>` : undefined; })],
     ['skip', '<div><button data-do="skip">お題を変えて配り直す</button></div>']];
 };
 const open = g => {
-  const r = g.meta.round, o = order(g), v = g.secret.all; g.fetchOnce('all', 'secret/' + r);
-  const up = v ? Math.max(0, Math.min(o.length, Math.floor((g.now() - g.meta.startAt) / STEP) + 1)) : 0, end = up === o.length && o.length > 0;
-  const bad = k => k > 0 && v[o[k]] < v[o[k - 1]], miss = v ? o.filter((_, k) => bad(k)).length : 0;
-  if (flipped !== r + '-' + up) { flipped = r + '-' + up; if (up && !end) tone(300 + up * 70, 0, .18); }
-  if (end && finished !== r) { finished = r; if (g.now() - g.meta.startAt < STEP * o.length + 4000) miss ? sad() : celebrate(['#c93a28', '#f0bd57', '#17375e', '#ffffff', '#3f9b6b']); }
+  const r = g.meta.round, o = order(g), all = g.secret.all; g.fetchOnce('all', 'secret/' + r);
+  const step = o.length > 9 ? 750 : 1100;   // 枚数が多いときは、めくる間隔を縮める
+  const v = all ? o.map(c => all[c.i][c.k]) : [], bad = k => k > 0 && v[k] < v[k - 1], miss = v.filter((_, k) => bad(k)).length;
+  const up = all ? Math.max(0, Math.min(o.length, Math.floor((g.now() - g.meta.startAt) / step) + 1)) : 0, end = up === o.length && o.length > 0;
+  if (flipped !== r + '-' + up) { flipped = r + '-' + up; if (up && !end) tone(300 + up * 500 / o.length, 0, .18); }
+  if (end && finished !== r) { finished = r; if (g.now() - g.meta.startAt < step * o.length + 4000) miss ? sad() : celebrate(['#c93a28', '#f0bd57', '#17375e', '#ffffff', '#3f9b6b']); }
   return [theme(g),
     ['result', `<h2 role="status">${!end ? '小さいほうからめくります……' : miss ? `おしい！ 逆になったところが${miss}か所` : '大成功！ ぴったり並びました'}</h2>`],
-    ['line', `<p class="end">小さい</p><ol class="line">${o.map((i, k) => k < up ? card(g, i, v[i], bad(k) ? 'up bad' : 'up') : card(g, i, '？')).join('')}</ol><p class="end">大きい</p>`],
+    ['line', `<p class="end">小さい</p><ol class="line">${o.map((c, k) => k < up ? card(g, c, v[k], bad(k) ? 'up bad' : 'up') : card(g, c, '？')).join('')}</ol><p class="end">大きい</p>`],
     ['next', end ? `<button class="go" data-do="next" data-v="${miss ? 0 : 1}">次のお題へ</button>` : '']];
 };
+document.addEventListener('input', e => { if (e.target.id === 'hint') hand.drafts[hand.now] = e.target.value; });
 const g = party({
-  game: 'monosashi', shared: ['hint', 'place'], themes, draw: g => g.meta.phase === 'play' ? play(g) : open(g),
-  submit: async g => { await g.put({ hint: $('hint').value.trim() || null }); },
+  game: 'monosashi', shared: ['hint', 'place'], themes, cards: 2, draw: g => g.meta.phase === 'play' ? play(g) : open(g),
+  submit: (g, f) => { const k = +f.dataset.card; return g.put({ ['hint/' + k]: (hand.drafts[k] || '').trim() || null }); },
+  taps: { pick: (g, b) => choose(+b.dataset.v) },
   acts: {
-    place: (g, b) => {
-      const p = order(g).filter(i => i !== g.me).map(i => g.pub.place[i]), k = Math.min(+b.dataset.v, p.length), lo = p[k - 1] ?? (p[k] ?? 0) - 1024, hi = p[k] ?? lo + 1024;
-      return g.put({ place: lo + (hi - lo) * (.3 + Math.random() * .4) });   // 同時に同じ場所へ置いても重ならないよう、少しずらす
+    place: async (g, b) => {
+      const now = hand.now, p = order(g).filter(c => c.i !== g.me || c.k !== now).map(c => c.at), k = Math.min(+b.dataset.v, p.length), lo = p[k - 1] ?? (p[k] ?? 0) - 1024, hi = p[k] ?? lo + 1024;
+      const next = Array.from({ length: g.meta.cards }, (_, x) => x).find(x => x !== now && g.pub.place[g.me]?.[x] == null);
+      await g.put({ ['place/' + now]: lo + (hi - lo) * (.3 + Math.random() * .4) });   // 同時に同じ場所へ置いても重ならないよう、少しずらす
+      if (next !== undefined && hand.now === now) { choose(next); g.redraw(); }           // まだ置いていないカードへ移る
     },
     open: g => g.move({ ...g.base('open'), startAt: g.now() + 1500 }),
     next: (g, b) => g.next(b.dataset.v === '1'),

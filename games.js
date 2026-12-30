@@ -13,7 +13,7 @@ window.GAMES = [
     name: 'こころのものさし',
     url: 'monosashi/index.html',
     players: '3〜6人',
-    time: '1回5分ほど',
+    time: '1回5〜10分',
     text: '秘密の数字を言葉でたとえて、全員で小さい順に並べる協力ゲーム。みんなの感覚のズレが見えてきます。',
     color: '#17375e',
     art: '<rect width="200" height="150" fill="#d3e8f6"/><path d="M0 96H200V132H0Z" fill="#f0bd57"/><path d="M10 96V114M30 96V107M50 96V114M70 96V107M90 96V114M110 96V107M130 96V114M150 96V107M170 96V114M190 96V107" stroke="#17375e" stroke-width="3"/><g stroke="#17375e" stroke-width="4"><rect x="22" y="38" width="42" height="50" rx="7" fill="#fff"/><rect x="79" y="26" width="42" height="62" rx="7" fill="#fff"/><rect x="136" y="14" width="42" height="74" rx="7" fill="#c93a28"/></g>'
