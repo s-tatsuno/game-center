@@ -1,11 +1,11 @@
 # ワードウルフ（3〜6人・GMなし）
 
 通話しながら、3〜6人がそれぞれの端末で遊ぶワードウルフ。ウルフは1人で、残りは市民。
-今の `index.html` は通信しない版で、完成して動いている。次の仕事は、Firebaseで全員の端末をつなぐ通信版を作ること。
+`index.html` はFirebaseで全員の端末をつなぐ通信版、`offline.html` は通信しない合言葉の版。通信版はエミュレーターで動作を確認済みで、残りは本番のFirebaseにつなぐこと（`config.js` が `null` の間は「準備中」と出る）。
 
 ## 読む順番
 1. `docs/spec.md` 遊びのルールと、変えてはいけない演出
-2. `docs/realtime-design.md` 通信版の設計案
+2. `docs/realtime-design.md` 通信版の設計
 3. `docs/decisions.md` これまでに決めたことと理由
 4. `docs/firebase-setup.md` ユーザーが自分で行う設定
 
@@ -21,7 +21,13 @@
 ## 環境
 - ユーザーはArch Linux / Windows、zsh、uv、Git（SSH）を使う。
 - ローカル表示: `python -m http.server 8000`
-- テスト: `uv run tests/test_offline.py`（初回は `uv run --with playwright playwright install chromium`）
+- テストの実行方法は `README.md`（初回は `uv run --with playwright playwright install chromium`）
+
+## 通信版を直すとき
+- `../database.rules.json` は直接書き換えず、`tools/make_rules.py` を直して書き出す。
+- 状態を進める処理は `move()` を通す。返事が来る前に描くと、断られた書き込みが画面に出る。
+- 演出とお題の判定は `offline.html` と `index.html` の両方にある。直すときは両方を直す。
+- お題は `offline.html` の中と `data/topics.json` の両方にある。
 
 ## 確認してから行うこと
 - 有料プラン（Blaze）への変更、GitHubへのpush、リポジトリの公開、Firebaseのルールの本番反映。

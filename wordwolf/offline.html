@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ワードウルフ（3〜6人用）</title>
+<meta name="description" content="3〜6人で遊ぶ、GMなしのワードウルフ。合言葉をそろえると、それぞれの端末に自分のお題だけが表示されます。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2312302f%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2710%27 fill=%27%23f6e9c4%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#12302f;--deep:#0b201f;--ink:#f6efdc;--soft:#b9cbc0;--moon:#f6e9c4;--red:#ff7a66;--paper:#fbf5e4;--dark:#17302e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:500 16px/1.65 'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic',sans-serif;overflow-x:clip}
+h1,h2,p,ol{margin:0}h1{font-weight:900;font-size:clamp(32px,6vw,46px);line-height:1.1}h2{font-weight:900;font-size:24px;line-height:1.3}
+main,.in{max-width:760px;margin:auto;padding-inline:max(16px,4vw)}
+button,input{font:inherit;color:inherit;min-height:48px;border-radius:14px}
+button{border:2px solid var(--soft);background:transparent;font-weight:700;padding:8px 18px;cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#2a0d08;font-weight:900}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--moon);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{position:relative;background:linear-gradient(#0b201f,#1d4a47);overflow:hidden}
+header svg{display:block;width:100%;height:clamp(210px,34vw,300px)}
+header .in{position:absolute;inset:0;padding-top:clamp(10px,2vw,20px)}.home{display:inline-flex;align-items:center;min-height:44px;color:var(--soft);font-size:14px;font-weight:700}header p{color:var(--soft);margin-top:10px;max-width:17em}
+@media(max-width:760px){header{display:flex;flex-direction:column-reverse}header .in{position:static;width:100%}header p{max-width:none}header svg{height:190px}}
+</style>
+<header><svg viewBox="0 0 1000 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<circle cx="770" cy="118" r="150" fill="#f6e9c4" opacity=".09"/><circle cx="770" cy="118" r="92" fill="#f6e9c4"/><circle cx="742" cy="92" r="15" fill="#e6d5a6"/><circle cx="806" cy="140" r="22" fill="#e6d5a6"/><circle cx="795" cy="76" r="8" fill="#e6d5a6"/>
+<path d="M0 215Q180 150 380 205T740 190T1000 200V300H0Z" fill="#2b625c"/>
+<path d="M560 300Q640 205 770 205T1000 250V300Z" fill="#17403c"/>
+<path d="M722 212L727 160Q722 132 742 112L752 78L764 90Q782 72 806 50L800 78Q800 92 788 104Q790 128 806 150Q822 172 822 212L806 212L800 190L794 212Z" fill="#0b201f"/><path d="M820 210Q856 208 858 176Q838 192 816 186Z" fill="#0b201f"/>
+<g fill="#0f2c2a"><path d="M905 300V262H870L897 226H880L905 190H893L918 145L943 190H931L956 226H939L966 262H931V300Z"/><path d="M985 300V250H955L980 210H968L995 165L1020 210V300Z"/><path d="M590 300V275H565L585 248H573L598 212L623 248H611L631 275H606V300Z"/></g>
+<path d="M0 268Q250 240 520 272T1000 262V300H0Z" fill="#12302f"/></svg>
+<div class="in"><a class="home" href="../index.html">ゲームセンターに戻る</a><h1>ワードウルフ</h1><p>3〜6人用・GMなし。ひとりだけお題が違います。</p></div></header>
+<main>
+<style>
+section{padding-block:26px}form{display:grid;gap:22px}label,legend{font-weight:700;padding:0;margin-bottom:8px;display:block}
+input{width:100%;background:var(--paper);color:var(--dark);border:0;padding:8px 16px;font-size:20px;font-weight:700}
+fieldset{border:0;padding:0;margin:0}.who{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px}.who span{font-weight:700}.num{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.num button{padding-inline:4px}
+[aria-pressed=true]{background:var(--moon);color:var(--dark);border-color:var(--moon)}
+small{display:block;font-size:14px;color:var(--soft);margin-top:8px}
+</style>
+<section id="setup"><form id="form">
+<div><label for="code">合言葉（全員同じもの）</label><input id="code" maxlength="30" autocomplete="off" placeholder="例：よるのもり"><small>通話で決めて、それぞれ自分の端末で入力します。</small></div>
+<fieldset><legend>人数</legend><div class="num"><button type="button" id="k3">3人</button><button type="button" id="k4">4人</button><button type="button" id="k5">5人</button><button type="button" id="k6">6人</button></div><small>ウルフは何人で遊んでも1人です。途中で人数を変えたら、合言葉も新しくしてください。</small></fieldset>
+<fieldset><legend>全員の名前</legend><div class="who" id="row0"><span>1番</span><input id="name0" maxlength="10" autocomplete="off" aria-label="1番の名前" placeholder="名前"><button type="button" id="n0" data-i="0">自分</button></div><div class="who" id="row1"><span>2番</span><input id="name1" maxlength="10" autocomplete="off" aria-label="2番の名前" placeholder="名前"><button type="button" id="n1" data-i="1">自分</button></div><div class="who" id="row2"><span>3番</span><input id="name2" maxlength="10" autocomplete="off" aria-label="3番の名前" placeholder="名前"><button type="button" id="n2" data-i="2">自分</button></div><div class="who" id="row3"><span>4番</span><input id="name3" maxlength="10" autocomplete="off" aria-label="4番の名前" placeholder="名前"><button type="button" id="n3" data-i="3">自分</button></div><div class="who" id="row4"><span>5番</span><input id="name4" maxlength="10" autocomplete="off" aria-label="5番の名前" placeholder="名前"><button type="button" id="n4" data-i="4">自分</button></div><div class="who" id="row5"><span>6番</span><input id="name5" maxlength="10" autocomplete="off" aria-label="6番の名前" placeholder="名前"><button type="button" id="n5" data-i="5">自分</button></div><small>人数と並び順は全員同じにして、自分の行の「自分」を押してください。</small></fieldset>
+<button class="go" id="start" disabled>お題を配る</button></form></section>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.top b{font-size:22px;font-weight:900}.top button{min-height:44px}
+.check{background:var(--deep);border-radius:14px;padding:10px 16px;margin-block:16px;display:flex;gap:14px;align-items:center}.check strong{flex:none;font-size:28px;font-weight:900;color:var(--moon);font-variant-numeric:tabular-nums}.check span{font-size:14px;line-height:1.5}
+#card{width:100%;min-height:190px;border:0;background:var(--moon);color:var(--dark);border-radius:24px;display:grid;place-content:center;gap:6px;text-align:center}
+#card.open{background:var(--paper)}#word{font-size:clamp(32px,9vw,54px);font-weight:900;line-height:1.2;overflow-wrap:anywhere}#hint{font-size:15px}
+.time{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-top:24px}#clock{font-size:56px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}.time.end #clock{color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.vote{border-top:2px solid #2b625c}ol{padding-left:1.4em;margin-block:12px 20px}li{margin-block:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));align-items:end;gap:10px;margin-block:14px}.two button{font-size:20px;min-height:64px;overflow-wrap:anywhere}
+.mine{background:var(--moon);color:var(--dark);border-radius:20px;padding:16px;text-align:center;margin-block:14px 20px}.mine strong{display:block;font-size:56px;font-weight:900;line-height:1.15;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.two input{text-align:center;letter-spacing:.1em}.bad{color:var(--red);font-weight:700}
+.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin-block:10px;font-weight:700;overflow-wrap:anywhere}.bar i{display:block;height:22px;border-radius:8px;background:var(--red)}
+#ballot h3{font-size:22px;font-weight:900;margin:18px 0 6px}#show{margin-top:28px;font-size:14px;min-height:44px}
+#answer{background:var(--deep);border-radius:20px;padding:20px;margin-top:18px}#answer p{padding-block:8px;display:flex;justify-content:space-between;gap:12px;font-size:18px}#answer .w{color:var(--red);font-weight:900}#answer button{margin-top:12px}
+</style>
+<div id="game" hidden><section>
+<div class="top"><b id="round"></b><div class="row"><button id="prev">前の回</button><button id="quit">設定に戻る</button></div></div>
+<div class="check"><strong id="check"></strong><span>確認番号。全員同じなら準備完了です。違うときは合言葉か人数か回がずれています。</span></div>
+<button id="card" aria-live="polite"><span id="word"></span><span id="hint"></span></button>
+<div class="time" id="time"><div id="clock" role="timer">3:00</div><div class="row"><button class="go" id="run">話し合い開始</button><button id="plus">+1分</button><button id="reset">戻す</button></div></div>
+<small>お題は言わずに、質問や感想で探り合います。タイマーは端末ごとに動くので、「せーの」で押すか、1人が計ります。</small>
+</section><section class="vote"><h2>投票</h2>
+<div id="ballot"></div><button id="show">投票を使わず答えを見る</button><div id="answer" hidden></div></section></div>
+</main>
+<style>
+#fx{position:fixed;inset:0;z-index:50;overflow:hidden;background:#050308;color:#fff;display:grid;place-items:center;text-align:center;font-weight:900}
+#fx canvas{position:absolute;inset:0;width:100%;height:100%}
+#rays,#rays2{position:absolute;left:50%;top:50%;width:300vmax;height:300vmax;margin:-150vmax;border-radius:50%;opacity:0}
+#rays{background:repeating-conic-gradient(#ff2d55 0 10deg,#ff9500 0 20deg,#ffe600 0 30deg,#2ee66b 0 40deg,#12c8ff 0 50deg,#5b6bff 0 60deg,#d63bff 0 72deg)}
+#rays2{background:repeating-conic-gradient(#fff9 0 5deg,#fff0 0 18deg)}
+#fx .mid{position:relative;padding:16px;width:100%}
+#say{font-size:clamp(26px,7vw,54px);line-height:1.3;min-height:1.4em;text-shadow:0 3px 0 #000,0 0 18px #000}
+#reel{display:flex;justify-content:center;gap:2.5vw;margin:18px auto}
+#reel b{width:min(27vw,170px);height:min(36vw,220px);display:grid;place-items:center;background:linear-gradient(#999,#fff 28%,#fff 72%,#999);border:6px solid #f3c532;border-radius:18px;color:#d40f2c;font-size:min(30vw,180px);line-height:1;box-shadow:0 8px 0 #7a4b00}
+#reel b.on{animation:stop .3s}#big{font-size:clamp(54px,19vw,190px);line-height:1.02;display:none;white-space:nowrap}
+#big span,#big em{display:block;font-style:normal;color:#e6002d;paint-order:stroke fill;-webkit-text-stroke:clamp(8px,2.6vw,24px) #fff;text-shadow:0 .07em 0 #4a0060}
+#big em{font-size:.5em;margin-top:.12em;color:#6a00d6;-webkit-text-stroke-width:clamp(5px,1.5vw,13px)}
+#ans{display:none;font-size:clamp(20px,5vw,36px);background:#000c;border:4px solid #ffe600;border-radius:99px;padding:6px 26px;margin:16px auto 0;width:fit-content;max-width:94%}
+#bye{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#fff;color:#111;border-color:#111;z-index:2}
+#fx.reach{animation:glow 1.1s infinite alternate}#fx.reach #reel b:nth-child(2):not(.on){border-color:#ff1744}
+#fx.win #rays{opacity:1;animation:spin 14s linear infinite}#fx.win #rays2{opacity:.55;animation:spin 9s linear infinite reverse}
+#fx.win .mid{animation:quake .5s 3}#fx.win #big{display:block;animation:slam .55s cubic-bezier(.2,1.6,.4,1)}#fx.win #big span{animation:beat .6s .55s infinite alternate}
+#fx.win #ans{display:block}#fx.win #reel b{animation:hop .7s infinite alternate;width:min(18vw,110px);height:min(22vw,136px);font-size:min(20vw,118px)}#fx.win #reel b:nth-child(2){animation-delay:.2s}#fx.win #reel b:nth-child(3){animation-delay:.4s}
+#fx.lose{background:#20242a}#fx.lose #reel{filter:grayscale(1);opacity:.6}
+@keyframes spin{to{transform:rotate(1turn)}}@keyframes beat{to{transform:scale(1.07)}}
+@keyframes slam{from{transform:scale(6);opacity:0}}@keyframes stop{40%{transform:translateY(14px) scale(1.08)}}@keyframes hop{to{transform:translateY(-14px) rotate(3deg)}}
+@keyframes quake{20%{transform:translate(-12px,8px)}40%{transform:translate(11px,-9px)}60%{transform:translate(-8px,-7px)}80%{transform:translate(9px,6px)}}
+@keyframes glow{to{background:#4a0014}}
+@media(prefers-reduced-motion:reduce){#fx.win #rays{opacity:1}}
+</style>
+<div id="fx" role="dialog" aria-modal="true" aria-label="お題の判定" hidden><div id="rays"></div><div id="rays2"></div><canvas id="cv"></canvas><div class="mid"><div id="say" aria-live="assertive"></div><div id="big"><span>大当たり</span><em>ウルフ大逆転</em></div><div id="reel" aria-hidden="true"><b></b><b></b><b></b></div><div id="ans"></div></div><button id="bye" hidden>結果へ進む</button></div>
+<script>
+{
+const T=`うどん/そば|カレー/シチュー|コーヒー/紅茶|海/プール|犬/猫|温泉/銭湯|映画館/劇場|電車/バス|りんご/梨|みかん/グレープフルーツ|クリスマス/誕生日|お正月/お盆|おにぎり/サンドイッチ|ラーメン/焼きそば|たこ焼き/お好み焼き|チョコレート/クッキー|アイス/かき氷|ポテトチップス/フライドポテト|コンビニ/スーパー|遊園地/動物園|水族館/動物園|図書館/本屋|学校/塾|サッカー/バスケットボール|野球/ソフトボール|卓球/テニス|スキー/スノーボード|キャンプ/ピクニック|花火/お祭り|桜/紅葉|雨/雪|傘/日傘|めがね/サングラス|腕時計/スマホ|手紙/メール|電話/ビデオ通話|パソコン/タブレット|テレビ/ラジオ|漫画/小説|日記/SNS|ピアノ/ギター|カラオケ/ライブ|ベッド/布団|ソファ/こたつ|エアコン/扇風機|シャワー/お風呂|歯磨き/洗顔|シャンプー/石けん|パン/ごはん|寿司/刺身|からあげ/とんかつ|ハンバーグ/ハンバーガー|ピザ/グラタン|味噌汁/豚汁|納豆/豆腐|牛乳/豆乳|ケーキ/ドーナツ|飛行機/新幹線|自転車/バイク|エレベーター/エスカレーター|美容院/歯医者|旅館/ホテル|京都/奈良|北海道/沖縄|サンタクロース/トナカイ|幽霊/妖怪|魔法使い/忍者|宇宙人/ロボット|ライオン/トラ|ペンギン/アザラシ|うさぎ/ハムスター|消しゴム/修正テープ|ボールペン/鉛筆|財布/かばん|マフラー/手袋|結婚式/卒業式|昼寝/二度寝|じゃんけん/あみだくじ|宝くじ/おみくじ|遠足/修学旅行`.split('|').map(s=>s.split('/'));
+const $=i=>document.getElementById(i);
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);return(h^h>>>16)>>>0};
+const norm=s=>s.normalize('NFKC').replace(/\s/g,'').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const Y=Object.fromEntries(`海 うみ|犬 いぬ|猫 ねこ|紅茶 こうちゃ|温泉 おんせん|銭湯 せんとう|映画館 えいがかん|劇場 げきじょう|電車 でんしゃ|梨 なし|誕生日 たんじょうび|お正月 おしょうがつ|お盆 おぼん|焼きそば やきそば|たこ焼き たこやき|お好み焼き おこのみやき|かき氷 かきごおり|遊園地 ゆうえんち|動物園 どうぶつえん|水族館 すいぞくかん|図書館 としょかん|本屋 ほんや しょてん|学校 がっこう|塾 じゅく|野球 やきゅう|卓球 たっきゅう ぴんぽん|花火 はなび|お祭り おまつり|桜 さくら|紅葉 こうよう もみじ|雨 あめ|雪 ゆき|傘 かさ|日傘 ひがさ|腕時計 うでどけい とけい|スマホ すまほ すまーとふぉん|手紙 てがみ|電話 でんわ|ビデオ通話 びでおつうわ|漫画 まんが|小説 しょうせつ|日記 にっき|SNS えすえぬえす|布団 ふとん|扇風機 せんぷうき|お風呂 おふろ|歯磨き はみがき|洗顔 せんがん|石けん せっけん|寿司 すし|刺身 さしみ|味噌汁 みそしる|豚汁 とんじる ぶたじる|納豆 なっとう|豆腐 とうふ|牛乳 ぎゅうにゅう みるく|豆乳 とうにゅう|飛行機 ひこうき|新幹線 しんかんせん|自転車 じてんしゃ|美容院 びよういん びようしつ|歯医者 はいしゃ|旅館 りょかん|京都 きょうと|奈良 なら|北海道 ほっかいどう|沖縄 おきなわ|幽霊 ゆうれい|妖怪 ようかい|魔法使い まほうつかい|忍者 にんじゃ|宇宙人 うちゅうじん|消しゴム けしごむ|修正テープ しゅうせいてーぷ|鉛筆 えんぴつ|財布 さいふ|手袋 てぶくろ|結婚式 けっこんしき|卒業式 そつぎょうしき|昼寝 ひるね|二度寝 にどね|宝くじ たからくじ|遠足 えんそく|修学旅行 しゅうがくりょこう`.split('|').map(x=>{const[a,...b]=x.split(' ');return[a,b]}));
+/* 長音・小さい字・頭の「お」の違いは気にせず比べる */
+const kana=s=>{const k=norm(s).replace(/[ー\-〜~・、。!?「」]/g,'').replace(/[ぁぃぅぇぉっゃゅょ]/g,c=>String.fromCharCode(c.charCodeAt(0)+1));return k.length>2?k.replace(/^お/,''):k};
+const right=(w,g)=>[w,...(Y[w]||[])].some(x=>kana(x)===kana(g));
+const deal=(code,r)=>{const k=norm(code),o=T.map((t,i)=>[hash(k+'#t'+i),i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),p=T[o[(r-1)%T.length][1]],s=hash(k+'#s'+r)%2,w=hash(k+'#w'+S.num+r)%S.num;return{wolf:w,words:all().map(i=>p[i===w?1-s:s]),check:100+hash(k+'#c'+S.num+r)%900}};
+const all=()=>Array.from({length:S.num},(_,i)=>i);
+let S={code:'',num:4,me:null,round:1,on:false,names:['','','','','',''],v:null},open=false,left=180,tick=null,until=0,ask=null;
+const save=()=>{try{localStorage.setItem('wolf3',JSON.stringify(S))}catch{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('wolf3'))||{})}catch{}
+while(S.names.length<6)S.names.push('');if(S.v&&S.v.o.length!==S.num-1)S.v=null;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nm=i=>S.names[i].trim()||i+1+'番';
+const rest=i=>all().filter(x=>x!==i);
+/* 4桁の番号に投票先を隠す。約9割の打ち間違いは無効になる */
+const read=(who,c)=>{const h=/^[1-9]\d{3}$/.test(c)?hash([norm(S.code),S.round,S.v.n,who,c].join('#v'))%(10*(S.num-1)):9;return h<S.num-1?rest(who)[h]:null};
+const seal=pick=>{for(;;){const c=String(1000+Math.floor(Math.random()*9000));if(read(S.me,c)===pick)return c}};
+const fresh=n=>({n,pick:null,code:'',o:rest(0).map(()=>''),g:'',step:'pick'});
+const clock=()=>{$('clock').textContent=(left/60|0)+':'+String(left%60).padStart(2,'0');$('time').classList.toggle('end',left===0);$('run').textContent=tick?'一時停止':left===0?'時間です':'話し合い開始';$('run').disabled=left===0};
+const stop=()=>{clearInterval(tick);tick=null};
+const go=()=>{until=Date.now()+left*1000;tick=setInterval(()=>{left=Math.max(0,Math.ceil((until-Date.now())/1000));if(!left)stop();clock()},250)};
+const face=()=>{$('card').classList.toggle('open',open);$('word').textContent=open?deal(S.code,S.round).words[S.me]:'お題を見る';$('hint').textContent=open?'タップで隠す':'まわりに見られないようにタップ'};
+const unask=()=>{clearTimeout(ask);ask=null;$('show').textContent='投票を使わず答えを見る'};
+const form=()=>{[3,4,5,6].forEach(k=>$('k'+k).setAttribute('aria-pressed',S.num===k));[0,1,2,3,4,5].forEach(i=>$('row'+i).hidden=i>=S.num);all().forEach(i=>$('n'+i).setAttribute('aria-pressed',S.me===i));$('start').disabled=!norm(S.code)||S.me===null};
+const lab=()=>{const o=rest(S.me),g=o.map((w,j)=>read(w,S.v.o[j]));o.forEach((w,j)=>{const bad=S.v.o[j].length===4&&g[j]===null;$('e'+j).textContent=bad?'番号が違うようです。もう一度聞いてください。':''});$('count').disabled=g.includes(null);return g};
+const tally=()=>{const t=all().map(()=>0);t[S.v.pick]++;rest(S.me).forEach((w,j)=>t[read(w,S.v.o[j])]++);return t};
+const reveal=()=>{const d=deal(S.code,S.round);unask();stop();clock();$('show').hidden=true;$('answer').hidden=false;
+ $('answer').innerHTML=`<h2>ウルフは${esc(nm(d.wolf))}</h2>`+d.words.map((w,i)=>`<p class="${i===d.wolf?'w':''}"><span>${esc(nm(i))}${i===S.me?'（あなた）':''}</span><span>${w}</span></p>`).join('')+'<button class="go" id="next">次の回へ</button>';$('next').onclick=()=>move(1)};
+let ac=null;
+const tone=(f,at,len,type='square',vol=.12,to=f)=>{if(!ac||S.mute)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)};
+const fanfare=()=>{tone(500,0,.7,'sawtooth',.12,3200);tone(90,0,.9,'sine',.4,35);[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>{tone(f,.6+i*.12,.25);tone(f/2,.6+i*.12,.3,'triangle',.18)});for(let k=0;k<4;k++)[1047,1319,1568,2093,1568,1319].forEach((f,i)=>tone(f*[1,1.122,1.26,1.335][k],1.7+k*.6+i*.1,.16,'square',.07));[523,659,784,1047,1319].forEach(f=>tone(f,4.15,1.8,'sawtooth',.06))};
+const HUES=['#ff1744','#ff9100','#ffee00','#00e676','#00b0ff','#7c4dff','#ff4fd8','#fff'];
+const storm=()=>{const c=$('cv'),x=c.getContext('2d'),P=[],W=()=>innerWidth,H=()=>innerHeight,R=Math.random;let live=true,last=performance.now(),born=0,boom=0;
+ const size=()=>{c.width=W();c.height=H()};size();addEventListener('resize',size);
+ const add=(x0,y0,vx,vy,k,r)=>{if(P.length<420)P.push({x:x0,y:y0,vx,vy,k,r,a:R()*6,s:R()*8-4,c:HUES[R()*8|0],t:0})};
+ const burst=()=>{const a=W()*(.1+R()*.8),b=H()*(.1+R()*.5);for(let i=0;i<46;i++){const q=i/46*6.283,v=160+R()*330;add(a,b,Math.cos(q)*v,Math.sin(q)*v,'star',4+R()*7)}};
+ for(let i=0;i<150;i++){const q=R()*6.283,v=250+R()*800;add(W()/2,H()/2,Math.cos(q)*v,Math.sin(q)*v-200,['coin','star','paper'][i%3],7+R()*11)}
+ const step=n=>{if(!live)return;const d=Math.min(.04,(n-last)/1000);last=n;born+=d;boom+=d;
+  while(born>.012){born-=.012;add(R()*W(),-20,R()*120-60,160+R()*260,['coin','ball','paper','coin'][R()*4|0],7+R()*10)}
+  if(boom>.55){boom=0;burst()}
+  for(const s of [0,1])if(R()<.6)add(s?W():0,H(),(s?-1:1)*(150+R()*450),-600-R()*500,R()<.6?'coin':'paper',7+R()*10);
+  x.clearRect(0,0,c.width,c.height);
+  for(let i=P.length;i--;){const p=P[i];p.t+=d;p.vy+=(p.k==='star'?150:620)*d;p.x+=p.vx*d;p.y+=p.vy*d;p.a+=p.s*d;if(p.y>H()+40||(p.k==='star'&&p.t>1.5)){P.splice(i,1);continue}
+   x.save();x.translate(p.x,p.y);x.fillStyle=p.c;
+   if(p.k==='coin'){x.scale(Math.abs(Math.cos(p.a*1.5))*.9+.1,1);x.fillStyle='#b87900';x.beginPath();x.arc(0,0,p.r*1.3,0,7);x.fill();x.fillStyle='#ffd83b';x.beginPath();x.arc(0,0,p.r,0,7);x.fill()}
+   else if(p.k==='ball'){x.fillStyle='#8f9aa5';x.beginPath();x.arc(0,0,p.r*.8,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(-p.r*.25,-p.r*.25,p.r*.3,0,7);x.fill()}
+   else if(p.k==='paper'){x.rotate(p.a);x.fillRect(-p.r,-p.r*.5,p.r*2,p.r*Math.abs(Math.cos(p.a*2))+1)}
+   else{x.rotate(p.a);x.globalAlpha=Math.max(0,1-p.t/1.5);x.beginPath();for(let j=0;j<10;j++){const q=j*.6283,m=j%2?p.r*.45:p.r*1.3;x.lineTo(Math.sin(q)*m,-Math.cos(q)*m)}x.fill()}
+   x.restore()}
+  requestAnimationFrame(step)};requestAnimationFrame(step);
+ return()=>{live=false;removeEventListener('resize',size);x.clearRect(0,0,c.width,c.height)}};
+/* リールが7・7でそろい、3つ目で当たり外れが決まる */
+const show7=(win,done)=>{const f=$('fx'),B=[...$('reel').children],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,L=[];let halt=()=>{};
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+ const at=(ms,g)=>L.push(setTimeout(g,calm?ms*.25:ms));f.className='';f.hidden=false;document.body.style.overflow='hidden';$('bye').hidden=true;$('say').textContent='運命の判定……';$('ans').textContent=`答え「${S.v.g}」`;B.forEach(b=>b.className='');
+ const spin=setInterval(()=>B.forEach(b=>{if(!b.classList.contains('on'))b.textContent=1+Math.floor(Math.random()*9)}),calm?400:70);B.forEach(b=>b.textContent='?');
+ const land=(i,n)=>{B[i].textContent=n;B[i].classList.add('on');tone(180,0,.18,'square',.2,70)};
+ at(1000,()=>land(0,7));at(1900,()=>{land(1,7);$('say').textContent='リーチ！！';f.className='reach';for(let i=0;i<8;i++)tone(300+i*70,i*.3,.22,'sawtooth',.07)});
+ at(4300,()=>{$('say').textContent='';if(ac)tone(60,0,.5,'sine',.4,40)});
+ at(4900,()=>{clearInterval(spin);land(2,win?7:6);
+  if(win){f.className='win';$('say').textContent='激アツ！！！';fanfare();if(!calm)halt=storm()}else{f.className='lose';$('say').textContent='残念……外れ';tone(220,.1,.9,'triangle',.2,70)}});
+ at(win?7600:6300,()=>{$('bye').hidden=false;$('bye').focus()});
+ $('bye').onclick=()=>{L.forEach(clearTimeout);halt();f.hidden=true;document.body.style.overflow='';if(ac){ac.close();ac=null}done()}};
+const vote=()=>{const v=S.v,b=$('ballot'),o=rest(S.me);save();
+ if(v.step==='pick'){b.innerHTML=`${v.n>1?'<h3>再投票</h3>':''}<p>ウルフだと思う人を選びます。ほかの人にはまだ見えません。</p><div class="two">${o.map(i=>`<button id="p${i}" aria-pressed="${v.pick===i}">${esc(nm(i))}</button>`).join('')}</div><button class="go" id="cast" ${v.pick===null?'disabled':''}>この人に投票する</button><small>決定すると変えられません。</small>`;
+  o.forEach(i=>$('p'+i).onclick=()=>{v.pick=i;vote();$('p'+i).focus()});$('cast').onclick=()=>{v.code=seal(v.pick);v.step='codes';vote()};return}
+ if(v.step==='codes'){b.innerHTML=`<div class="mine">あなたの投票番号<strong>${esc(v.code)}</strong>全員が投票したら、読み上げてください</div><div class="two">${o.map((i,j)=>`<div><label for="c${j}">${esc(nm(i))}の番号</label><input id="c${j}" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(v.o[j])}"><small class="bad" id="e${j}" role="status"></small></div>`).join('')}</div><button class="go" id="count">開票する</button>`;
+  o.forEach((i,j)=>$('c'+j).oninput=e=>{const x=e.target.value.normalize('NFKC').replace(/\D/g,'').slice(0,4);if(!e.isComposing)e.target.value=x;v.o[j]=x;save();lab()});lab();$('count').onclick=()=>{v.step='open';vote()};return}
+ const t=tally(),top=t.indexOf(Math.max(...t)),split=t.filter(x=>x===t[top]).length>1,d=deal(S.code,S.round),end=(w,why)=>`<h3>${w?'ウルフの勝ち':`市民${S.num-1}人の勝ち`}</h3><p>${why}</p>`;
+ let h='<h3>開票結果</h3>'+t.map((n,i)=>`<div class="bar"><span>${esc(nm(i))}</span><i style="width:${n/S.num*100}%"></i><span>${n}票</span></div>`).join('');
+ if(split&&v.n===1)h+='<h3>最多票が並びました</h3><p>1分延長して、もう一度だけ投票します。</p><p><button class="go" id="again">延長して再投票</button></p>';
+ else if(split)h+=end(true,'2回続けて最多票が並びました。');
+ else if(top!==d.wolf)h+=end(true,`指名された${esc(nm(top))}は市民でした。`);
+ else if(v.step==='open')h+=`<h3>${esc(nm(top))}はウルフでした</h3><p>市民のお題を当てれば逆転勝ちです。${esc(nm(top))}が答えを1つ言い、全員が同じ言葉を入力して、「せーの」で押してください。</p><form id="gf"><div><label for="guess">市民のお題（ひらがな）</label><input id="guess" maxlength="20" autocomplete="off" autocapitalize="off" value="${esc(v.g)}"><small class="bad" id="ge" role="status"></small></div><button class="go">この答えで勝負</button></form><p style="margin-top:14px"><button id="snd" aria-pressed="${!S.mute}">演出の音：${S.mute?'なし':'あり'}</button></p>`;
+ else h+=end(v.step==='hit',v.step==='hit'?`「${esc(v.g)}」で大当たり。お題を当てて逆転しました。`:`「${esc(v.g)}」は外れ。市民がお題を守りきりました。`)+(v.step==='hit'?'<p><button id="replay">演出をもう一度見る</button></p>':'<p><button id="redo">打ち間違えたので入力し直す</button></p>');
+ b.innerHTML=h;const on=(id,f)=>{if($(id))$(id).onclick=f};
+ on('again',()=>{S.v=fresh(2);stop();left=60;clock();vote();$('time').scrollIntoView({block:'center'})});
+ on('snd',()=>{v.g=$('guess').value;S.mute=!S.mute;vote()});on('redo',()=>{v.step='open';$('answer').hidden=true;$('show').hidden=false;vote();$('guess').focus()});on('replay',()=>show7(true,()=>{}));
+ if($('gf')){$('guess').oninput=e=>{v.g=e.target.value;save()};$('gf').onsubmit=e=>{e.preventDefault();v.g=$('guess').value.trim();if(!kana(v.g)){$('ge').textContent='お題をひらがなで入力してください。';return}
+  const win=right(d.words[rest(d.wolf)[0]],v.g);document.activeElement.blur();show7(win,()=>{v.step=win?'hit':'miss';vote();$('ballot').scrollIntoView({block:'start'})})}}
+ if((split&&v.n===2)||(!split&&(top!==d.wolf||v.step!=='open')))reveal()};
+const draw=()=>{$('setup').hidden=S.on;$('game').hidden=!S.on;form();if(!S.on){$('code').value=S.code;S.names.forEach((n,i)=>$('name'+i).value=n);return}
+ open=false;stop();left=180;unask();$('answer').hidden=true;$('show').hidden=false;$('round').textContent=`第${S.round}回・あなたは${nm(S.me)}`;$('prev').disabled=S.round===1;$('check').textContent=deal(S.code,S.round).check;face();clock();if(!S.v)S.v=fresh(1);vote()};
+$('code').oninput=e=>{S.code=e.target.value;S.round=1;S.v=null;form();save()};
+[3,4,5,6].forEach(k=>$('k'+k).onclick=()=>{if(S.num===k)return;S.num=k;S.round=1;S.v=null;if(S.me>=k)S.me=null;form();save()});
+[0,1,2,3,4,5].forEach(i=>{$('n'+i).onclick=()=>{if(S.me!==i)S.v=null;S.me=i;form();save()};$('name'+i).oninput=e=>{S.names[i]=e.target.value;save()}});
+$('form').onsubmit=e=>{e.preventDefault();if($('start').disabled)return;S.on=true;save();draw();scrollTo(0,0)};
+$('card').onclick=()=>{open=!open;face()};
+$('run').onclick=()=>{tick?stop():go();clock()};
+$('plus').onclick=()=>{left+=60;if(tick)until+=60000;clock()};
+$('reset').onclick=()=>{stop();left=180;clock()};
+const move=n=>{S.round=Math.max(1,S.round+n);S.v=null;save();draw();scrollTo(0,0)};
+$('prev').onclick=()=>move(-1);
+$('quit').onclick=()=>{stop();S.on=false;save();draw()};
+$('show').onclick=()=>{if(!ask){$('show').textContent='ウルフとお題が表示されます。もう一度押すと開きます';ask=setTimeout(unask,5000);return}
+ reveal()};
+draw();
+}
+</script></body></html>
