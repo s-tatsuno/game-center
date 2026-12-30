@@ -255,7 +255,7 @@ const draw=()=>{
   if($('guess')&&!$('guess').value)$('guess').value=draft;return}
  /* 結果 */
  fetchOnce('wolf','wolf/'+r);fetchOnce('answer','answer/'+r);const caught=!tie&&meta.startAt;if(caught)fetchOnce('guess','guess/'+r);
- const A=secret.answer,w=secret.wolf,g=secret.guess;if(!A||w==null||(caught&&g==null)||!secret.topic){if(A&&!secret.topic)topics().then(T=>{secret.topic=T[A.pair].find(t=>t.word===A.citizen);draw()}).catch(()=>fail('お題の一覧を読めませんでした。ページを読み込み直してください。'));stage(bars()+'<p>運命の判定……</p>');return}
+ const A=secret.answer,w=secret.wolf,g=secret.guess;if(!A||w==null||(caught&&g==null)||!secret.topic){if(A&&!secret.topic)topics().then(T=>{secret.topic=T.flat().find(t=>t.word===A.citizen)||{word:A.citizen,readings:[]};draw()}).catch(()=>fail('お題の一覧を読めませんでした。ページを読み込み直してください。'));stage(bars()+'<p>運命の判定……</p>');return}
  const win=caught&&right(secret.topic,g);
  if(caught&&played!==r){stage(bars()+'<p>運命の判定……</p>');if(now()-meta.startAt>8000)played=r;else{if(armed!==r){armed=r;setTimeout(()=>{if(meta?.round!==r||meta.phase!=='result'||played===r)return;document.activeElement.blur();show7(win,g,()=>{played=r;draw()})},Math.max(0,meta.startAt-now()))}return}}
  const end=(x,why)=>`<div><h2>${x?'ウルフの勝ち':`市民${meta.num-1}人の勝ち`}</h2><p>${why}</p></div>`;

@@ -27,7 +27,7 @@
 - `../database.rules.json` は直接書き換えず、`tools/make_rules.py` を直して書き出す。
 - 状態を進める処理は `move()` を通す。返事が来る前に描くと、断られた書き込みが画面に出る。
 - 演出とお題の判定は `offline.html` と `index.html` の両方にある。直すときは両方を直す。
-- お題は `offline.html` の中と `data/topics.json` の両方にある。
+- お題は `data/topics.json` だけを直し、`tools/sync_topics.py` で確かめて `offline.html` に写す。
 
 ## 確認してから行うこと
 - 有料プラン（Blaze）への変更、GitHubへのpush、リポジトリの公開、Firebaseのルールの本番反映。
