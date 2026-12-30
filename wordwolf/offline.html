@@ -66,7 +66,7 @@ small{display:block;font-size:14px;color:var(--soft);margin-top:8px}
 <div class="top"><b id="round"></b><div class="row"><button id="prev">前の回</button><button id="quit">設定に戻る</button></div></div>
 <div class="check"><strong id="check"></strong><span>確認番号。全員同じなら準備完了です。違うときは合言葉か人数か回がずれています。</span></div>
 <button id="card" aria-live="polite"><span id="word"></span><span id="hint"></span></button>
-<div class="time" id="time"><div id="clock" role="timer">3:00</div><div class="row"><button class="go" id="run">話し合い開始</button><button id="plus">+1分</button><button id="reset">戻す</button></div></div>
+<div class="time" id="time"><div id="clock" role="timer">3:00</div><div class="row"><button class="go" id="run">話し合い開始</button><button id="minus">−1分</button><button id="plus">+1分</button><button id="reset">戻す</button></div></div>
 <small>お題は言わずに、質問や感想で探り合います。タイマーは端末ごとに動くので、「せーの」で押すか、1人が計ります。</small>
 </section><section class="vote"><h2>投票</h2>
 <div id="ballot"></div><button id="show">投票を使わず答えを見る</button><div id="answer" hidden></div></section></div>
@@ -121,7 +121,7 @@ const rest=i=>all().filter(x=>x!==i);
 const read=(who,c)=>{const h=/^[1-9]\d{3}$/.test(c)?hash([norm(S.code),S.round,S.v.n,who,c].join('#v'))%(10*(S.num-1)):9;return h<S.num-1?rest(who)[h]:null};
 const seal=pick=>{for(;;){const c=String(1000+Math.floor(Math.random()*9000));if(read(S.me,c)===pick)return c}};
 const fresh=n=>({n,pick:null,code:'',o:rest(0).map(()=>''),g:'',step:'pick'});
-const clock=()=>{$('clock').textContent=(left/60|0)+':'+String(left%60).padStart(2,'0');$('time').classList.toggle('end',left===0);$('run').textContent=tick?'一時停止':left===0?'時間です':'話し合い開始';$('run').disabled=left===0};
+const clock=()=>{$('clock').textContent=(left/60|0)+':'+String(left%60).padStart(2,'0');$('time').classList.toggle('end',left===0);$('run').textContent=tick?'一時停止':left===0?'時間です':'話し合い開始';$('run').disabled=left===0;$('minus').disabled=left<=60};
 const stop=()=>{clearInterval(tick);tick=null};
 const go=()=>{until=Date.now()+left*1000;tick=setInterval(()=>{left=Math.max(0,Math.ceil((until-Date.now())/1000));if(!left)stop();clock()},250)};
 const face=()=>{$('card').classList.toggle('open',open);$('word').textContent=open?deal(S.code,S.round).words[S.me]:'お題を見る';$('hint').textContent=open?'タップで隠す':'まわりに見られないようにタップ'};
@@ -192,6 +192,7 @@ $('code').oninput=e=>{S.code=e.target.value;S.round=1;S.v=null;form();save()};
 $('form').onsubmit=e=>{e.preventDefault();if($('start').disabled)return;S.on=true;save();draw();scrollTo(0,0)};
 $('card').onclick=()=>{open=!open;face()};
 $('run').onclick=()=>{tick?stop():go();clock()};
+$('minus').onclick=()=>{if(left<=60)return;left-=60;if(tick)until-=60000;clock()};
 $('plus').onclick=()=>{left+=60;if(tick)until+=60000;clock()};
 $('reset').onclick=()=>{stop();left=180;clock()};
 const move=n=>{S.round=Math.max(1,S.round+n);S.v=null;save();draw();scrollTo(0,0)};

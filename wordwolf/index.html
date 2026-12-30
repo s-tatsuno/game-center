@@ -221,7 +221,7 @@ const nums=v=>[3,4,5,6].map(k=>`<button type="button" data-num="${k}" aria-press
 const list=f=>`<ul class="people">${all().map(i=>`<li><span>${seats[i]?esc(nm(i))+(i===me()?'（あなた）':''):'空席'}</span>${f(i)}</li>`).join('')}</ul>`;
 const state=i=>`<span>${seats[i]?online[i]?'':'切断中':''}</span>`;
 const bars=()=>{const t=secret['tally'+meta.ballot];return t?'<div><h3>開票結果</h3>'+all().map(i=>`<div class="bar"><span>${esc(nm(i))}</span><i style="width:${t[i]/meta.num*100}%"></i><span>${t[i]}票</span></div>`).join('')+'</div>':''};
-const clock=()=>{const c=$('clock');if(!c||!meta||meta.phase!=='talk')return;const s=Math.max(0,Math.ceil((meta.endsAt-now())/1000));c.textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');c.classList.toggle('end',s===0);
+const clock=()=>{const c=$('clock');if(!c||!meta||meta.phase!=='talk')return;const s=Math.max(0,Math.ceil((meta.endsAt-now())/1000));c.textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');c.classList.toggle('end',s===0);$('minus').disabled=s<=60;
  if(s===0&&linked)once(stateKey(),()=>meta.phase==='talk'&&meta.endsAt<=now()?move(base('vote')):0)};
 setInterval(clock,250);
 
@@ -241,7 +241,7 @@ const draw=()=>{
  $('title').textContent=`第${r}回・あなたは${nm(i)}`;fetchOnce('word',`words/${r}/${i}`);word=secret.word||'';
  $('card').classList.toggle('open',open);$('word').textContent=open?word||'……':'お題を見る';$('hint').textContent=open?'タップで隠す':'まわりに見られないようにタップ';
  const b=meta.ballot,V=(voted[r]||{})[b]||{};
- if(p==='talk'){stage(`<h2>${b===2?'延長の話し合い':'話し合い'}</h2><div id="clock" role="timer" aria-live="off"></div><p>お題は言わずに、質問や感想で探り合います。時間になると投票に進みます。</p><div class="row"><button class="go" data-do="vote">投票に進む</button><button data-do="plus">+1分</button></div>`+list(state));clock();return}
+ if(p==='talk'){stage(`<h2>${b===2?'延長の話し合い':'話し合い'}</h2><div id="clock" role="timer" aria-live="off"></div><p>お題は言わずに、質問や感想で探り合います。時間になると投票に進みます。</p><div class="row"><button class="go" data-do="vote">投票に進む</button><button data-do="minus" id="minus">−1分</button><button data-do="plus">+1分</button></div>`+list(state));clock();return}
  if(p==='vote'){const done=all().filter(x=>V[x]).length;if(done===meta.num&&linked)once(stateKey(),count);
   stage(`<h2>${b===2?'再投票':'投票'}</h2>`+(V[i]?'<p>投票しました。全員が入れると開票します。</p>':`<p>ウルフだと思う人を選びます。開票までだれにも見えません。</p><div class="two">${all().filter(x=>x!==i).map(x=>`<button data-to="${x}" aria-pressed="${pickTo===x}">${esc(nm(x))}</button>`).join('')}</div><button class="go" data-do="cast" ${pickTo===null?'disabled':''}>この人に投票する</button>`)+
    list(x=>`<span>${V[x]?'投票済み':online[x]?'考え中':'切断中'}</span>`));return}
@@ -268,6 +268,7 @@ const acts={
  deal:()=>deal(),
  vote:()=>move(base('vote')),
  plus:()=>move({...base('talk'),endsAt:Math.min(meta.endsAt+60000,now()+840000)}),
+ minus:()=>meta.endsAt-now()>60000&&move({...base('talk'),endsAt:meta.endsAt-60000}),
  again:()=>move({num:meta.num,round:meta.round,phase:'talk',ballot:2,endsAt:now()+60000}),
  lobby:()=>move({num:meta.num,round:meta.round,phase:'lobby'}),
  replay:()=>show7(true,secret.guess,()=>{}),

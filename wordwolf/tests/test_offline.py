@@ -36,6 +36,11 @@ def play(browser, n, votes, revotes=None, guess=None):
         q.click("#start")
         q.click("#card")
         pages.append(q)
+    q = pages[0]
+    for button, want in [("minus", "2:00"), ("plus", "3:00"), ("minus", "2:00"), ("minus", "1:00")]:
+        q.click("#" + button)
+        assert q.inner_text("#clock") == want
+    assert q.is_disabled("#minus")
     words = [q.inner_text("#word") for q in pages]
     citizen, wolf_word = [w for w, _ in Counter(words).most_common()]
     wolf = words.index(wolf_word)

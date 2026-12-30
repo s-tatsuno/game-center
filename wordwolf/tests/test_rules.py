@@ -109,6 +109,10 @@ for p in ("", "words/1/0", "names", "answer/1", "voted/1/1"):
 no("u0", "", {"meta": meta("result", 1, ballot=1)}, "話し合いから結果へ飛ばす")
 no("u0", "", {"meta": meta("guess", 1, ballot=1, top="2")}, "話し合いから逆転チャンスへ飛ばす")
 no("u0", "", vote(1, 1, 0, 1), "話し合い中に投票する")
+ok("u0", "", {"meta": meta("talk", 1, ballot=1, endsAt=now() + 240000)}, "時間を延ばす")
+ok("u1", "", {"meta": meta("talk", 1, ballot=1, endsAt=now() + 120000)}, "時間を縮める")
+no("u1", "", {"meta": meta("talk", 1, ballot=1)}, "時間を消す")
+no("x", "", {"meta": meta("talk", 1, ballot=1, endsAt=now() + 60000)}, "部屋の外から時間を変える")
 # 1回目の投票: 同数
 ok("u0", "", {"meta": meta("vote", 1, ballot=1)}, "投票へ進む")
 no("u0", "", vote(1, 1, 0, 0), "自分に入れる")

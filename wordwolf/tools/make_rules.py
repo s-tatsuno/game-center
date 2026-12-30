@@ -44,7 +44,7 @@ lobby = (f"{n('phase')} == 'lobby' && {same('round')} && "
 deal = (f"({m('phase')} == 'lobby' || {m('phase')} == 'result') && {n('phase')} == 'talk' && {n('round')} == {m('round')} + 1"
         f" && {same('num')} && {n('ballot')} == 1 && {soon} && {R}.child('wolf/'+{at}).exists() && {R}.child('answer/'+{at}).exists() && "
         + every(lambda i: f"({i} >= {n('num')} || ({R}.child('seats/{i}').exists() && {R}.child('words/'+{at}+'/{i}').exists()))"))
-longer = f"{step('talk', 'talk')} && {same('num', 'round', 'ballot')} && {n('endsAt')} >= {m('endsAt')} && {soon}"
+retime = f"{step('talk', 'talk')} && {same('num', 'round', 'ballot')} && newData.child('endsAt').isNumber() && {soon}"
 to_vote = f"{step('talk', 'vote')} && {same('num', 'round', 'ballot')}"
 judge = (f"{step('vote', 'judge')} && {same('num', 'round', 'ballot')} && {all_voted(old('round'), old('ballot'))}"
          f" && newData.child('top').exists() && {n('top')} != {n('tie')} && "
@@ -56,7 +56,7 @@ guess = f"{step('judge', 'guess')} && !{tie} && {m('top')} == {wolf} && {same('n
 result = (f"{n('phase')} == 'result' && {same('num', 'round', 'ballot', 'top', 'tie')} && ("
           f"({m('phase')} == 'judge' && (({tie} && {m('ballot')} == 2) || (!{tie} && {m('top')} != {wolf})))"
           f" || ({m('phase')} == 'guess' && {R}.child('guess/'+{at}).exists()))")
-moves = " || ".join(f"({x})" for x in (lobby, deal, longer, to_vote, judge, again, guess, result))
+moves = " || ".join(f"({x})" for x in (lobby, deal, retime, to_vote, judge, again, guess, result))
 
 dealing = (f"{member} && !data.exists() && $r == ({old('round')} + 1) + ''")
 now_ballot = f"$r == {old('round')} + '' && $b == {old('ballot')} + ''"

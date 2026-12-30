@@ -115,6 +115,16 @@ def trouble(b, port, _):
     late.goto(t.url); late.wait_for_selector("text=満席です")
     t.deal()
     late.wait_for_selector("text=ゲームの途中です")
+    # 1人が時間を変えると全員に伝わり、残り1分以下では縮められない
+    def clock(start):
+        for x in t.pages:
+            x.wait_for_function("s => document.querySelector('#clock').textContent.startsWith(s)", arg=start)
+    t.pages[1].click("[data-do=minus]"); clock("1:")
+    t.pages[2].click("[data-do=plus]"); clock("2:")
+    t.pages[0].click("[data-do=minus]"); clock("1:")
+    t.pages[0].click("[data-do=minus]"); clock("0:")
+    assert all(x.is_disabled("#minus") for x in t.pages)
+    t.pages[0].click("[data-do=plus]"); clock("1:")
     # 再読み込みしても同じ席と同じお題に戻る
     q = t.pages[1]
     q.reload(); q.wait_for_selector("#card"); q.click("#card")
