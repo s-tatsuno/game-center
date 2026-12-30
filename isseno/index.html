@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>いっせーの（3〜6人用）</title>
+<meta name="description" content="お題に合わせて全員が同時に答え、そろえば成功。3〜6人で通話しながら遊べます。">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23c2185b%27/%3E%3Cpath d=%27M5 7H27V21H17L11 27V21H5Z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="../shared/party.css">
+<style>
+:root{--bg:#ffdbe4;--ink:#45102d;--line:#eda6ba;--go:#c2185b;--goink:#fff}
+header{background:var(--go);color:#fff;padding-bottom:26px;margin-bottom:8px}h1,.ask{font-family:'Dela Gothic One','Zen Maru Gothic',sans-serif;font-weight:400}h1{font-size:clamp(38px,11vw,64px);line-height:1.2}
+.bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:26px 20px;text-align:center;margin-bottom:14px}.bubble::after{content:"";position:absolute;left:44px;bottom:-15px;width:24px;height:24px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.ask{font-size:clamp(24px,7vw,38px);line-height:1.4;overflow-wrap:anywhere}
+.count{text-align:center;font-size:clamp(34px,10vw,56px);font-weight:900;line-height:1.4}
+.tiles{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.tiles li{border:3px solid var(--ink);border-radius:16px;padding:12px;text-align:center;background:#fff;color:var(--ink);overflow-wrap:anywhere;animation:pop .35s}.tiles li.same{background:#ffd84d}.tiles span{display:block;font-size:14px;font-weight:700}.tiles strong{font-size:25px;font-weight:900;line-height:1.35}
+@keyframes pop{from{transform:scale(.6)}}
+</style></head><body>
+<header><div class="in"><a class="home" href="../index.html">ゲームセンターに戻る</a><h1>いっせーの</h1><p>相談なしで答えをそろえる、全員一致ゲーム。</p></div></header>
+<script type="module">
+import { party, $, esc } from '../shared/room.js';
+import { celebrate, sad, tone } from '../shared/celebrate.js';
+import { themes } from './themes.js';
+
+/* ひらがなとカタカナ、長音、記号、空白の違いは同じ答えとして扱う */
+const norm = s => s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/[\sー\-〜~・、。!?「」]/g, '') || s;
+let opening = '', finished = '', beat = '';
+const ask = g => ['ask', `${g.score()}<div class="bubble"><h2 class="ask">${g.theme()}</h2><p>といえば？</p></div>`];
+
+const play = g => {
+  const r = g.meta.round, sent = g.pub.ready[g.me], n = g.all().filter(i => g.pub.ready[i]).length;
+  if (sent) g.fetchOnce('mine', `secret/${r}/${g.me}`);
+  /* 全員が出したら、どの端末でも開ける。重ならないよう席の順に少しずらす */
+  if (n === g.meta.num && g.linked && opening !== r) {
+    opening = r; setTimeout(async () => { if (g.meta?.phase === 'play' && g.meta.round === r) await g.move({ ...g.base('open'), startAt: g.now() + 2200 }); setTimeout(() => { if (opening === r) { opening = ''; g.redraw(); } }, 1500); }, g.me * 250);
+  }
+  return [ask(g),
+    ['form' + r + (sent ? 's' : ''), sent ? `<p>出しました。全員がそろうと、いっせいに開きます。</p>` : `<form id="af"><div><label for="ans">みんなが書きそうな答え</label><input id="ans" maxlength="20" autocomplete="off"><small>ひらがなで書くと、表記の違いでずれません。出したあとは変えられません。</small></div><button class="go">この答えで出す</button></form>`],
+    ['who', g.people(i => g.pub.ready[i] ? '<span>出した</span>' : undefined)],
+    ['skip', '<div><button data-do="skip">お題を変える</button></div>']];
+};
+const open = g => {
+  const r = g.meta.round, v = g.secret.all, left = g.meta.startAt - g.now(); g.fetchOnce('all', 'secret/' + r);
+  if (!v || left > 0) {
+    const w = left > 1300 ? 'いっ' : left > 500 ? 'いっせー' : 'いっせーの……';
+    if (beat !== r + w) { beat = r + w; tone(left > 500 ? 440 : 520, 0, .15); }
+    return [ask(g), ['count', `<p class="count" role="status">${w}</p>`]];
+  }
+  const count = {}; g.all().forEach(i => { const k = norm(v[i]); count[k] = (count[k] || 0) + 1; });
+  const most = Math.max(...Object.values(count)), same = most === g.meta.num, win = same || g.meta.ok === true;
+  if (finished !== r + '-' + win) { const again = finished === r + '-false'; finished = r + '-' + win; if (again || left > -5000) win ? celebrate(['#c2185b', '#ffd84d', '#45102d', '#ffffff', '#2a9d8f']) : sad(); }
+  return [ask(g),
+    ['count', `<p class="count" role="status">${win ? '全員一致！' : most > 1 ? `おしい！ ${most}人が一致` : 'みんなバラバラ'}</p>`],
+    ['tiles', `<ul class="tiles">${g.all().map(i => `<li class="${win || (most > 1 && count[norm(v[i])] === most) ? 'same' : ''}"><span>${esc(g.nm(i))}${i === g.me ? '（あなた）' : ''}</span><strong>${esc(v[i])}</strong></li>`).join('')}</ul>`],
+    ['next', `<div class="row"><button class="go" data-do="next" data-v="${win ? 1 : 0}">次のお題へ</button>${win ? '' : '<button data-do="ok">書き方が違うだけなので一致にする</button>'}</div>`]];
+};
+const g = party({
+  game: 'isseno', shared: ['ready'], themes, draw: g => g.meta.phase === 'play' ? play(g) : open(g),
+  submit: async g => { const a = $('ans').value.trim(); if (!a) { g.fail('答えを入れてください。'); return; } await g.put({ secret: a, ready: true }); },
+  acts: {
+    ok: g => g.move({ ...g.base('open'), startAt: g.meta.startAt, ok: true }),
+    next: (g, b) => g.next(b.dataset.v === '1'),
+    skip: g => g.skip(),
+  },
+});
+setInterval(() => { if (g.meta?.phase === 'open') g.redraw(); }, 150);
+</script></body></html>

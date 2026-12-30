@@ -7,10 +7,11 @@
 
 | ファイル | 中身 |
 |---|---|
-| `index.html` / `config.js` | 通信版 / Firebaseの接続先 |
+| `index.html` / `config.js` | 通信版 / 接続先（中身は `../shared/config.js`） |
 | `offline.html` | 合言葉の版（1ファイル） |
 | `data/topics.json` | お題80組と、正解にする読み |
-| `tools/make_rules.py` | `../database.rules.json`（セキュリティルール）を書き出す |
+| `tools/rules.py` | セキュリティルール。`../tools/make_rules.py` で書き出す |
+| `tools/sync_topics.py` | お題を確かめて `offline.html` に写す |
 | `docs/` | ルール、通信版の設計、決めたこと、Firebaseの設定手順 |
 | `tests/` | 遊びきるテストと、ルールのテスト |
 

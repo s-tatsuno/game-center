@@ -1,7 +1,7 @@
 # ワードウルフ（3〜6人・GMなし）
 
 通話しながら、3〜6人がそれぞれの端末で遊ぶワードウルフ。ウルフは1人で、残りは市民。
-`index.html` はFirebaseで全員の端末をつなぐ通信版、`offline.html` は通信しない合言葉の版。通信版は本番のFirebase（`game-center-fdd4e`）でも動作を確認済み。ルールを変えたら、Firebaseの画面の「ルール」にも貼り直す。
+`index.html` はFirebaseで全員の端末をつなぐ通信版、`offline.html` は通信しない合言葉の版。通信版は本番のFirebase（`game-center-fdd4e`）でも動作を確認済み。ルールを変えたら、本番にも反映する。
 
 ## 読む順番
 1. `docs/spec.md` 遊びのルールと、変えてはいけない演出
@@ -24,7 +24,7 @@
 - テストの実行方法は `README.md`（初回は `uv run --with playwright playwright install chromium`）
 
 ## 通信版を直すとき
-- `../database.rules.json` は直接書き換えず、`tools/make_rules.py` を直して書き出す。
+- `../database.rules.json` は直接書き換えず、`tools/rules.py` を直し、一番上の `tools/make_rules.py` で書き出す。
 - 状態を進める処理は `move()` を通す。返事が来る前に描くと、断られた書き込みが画面に出る。
 - 演出とお題の判定は `offline.html` と `index.html` の両方にある。直すときは両方を直す。
 - お題は `data/topics.json` だけを直し、`tools/sync_topics.py` で確かめて `offline.html` に写す。

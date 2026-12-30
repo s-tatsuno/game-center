@@ -1,11 +1,7 @@
-"""database.rules.json を書き出す。ルールには繰り返しや関数がないので、席0〜5の分をここで展開する。
+"""ワードウルフの部屋のルール。書き出すのは一番上の tools/make_rules.py。
 
-実行: python3 wordwolf/tools/make_rules.py
+ルールには繰り返しや関数がないので、席0〜5の分をここで展開する。
 """
-import json
-from pathlib import Path
-
-OUT = Path(__file__).resolve().parent.parent.parent / "database.rules.json"
 SEATS = range(6)
 OLD = "root.child('wordwolf/'+$room)"          # 書き込む前の部屋
 M = OLD + ".child('meta')"
@@ -166,9 +162,3 @@ room = {
     }},
     "$other": NO,
 }
-rules = {"rules": {".read": False, ".write": False,
-                   "wordwolf": {"$room": {".validate": "$room.matches(/^[a-z0-9]{12}$/)", **room}}}}
-
-if __name__ == "__main__":
-    OUT.write_text(json.dumps(rules, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(OUT, OUT.stat().st_size, "bytes")
