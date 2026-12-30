@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>4人用ワードウルフ</title>
-<meta name="description" content="4人で遊ぶ、GMなしのワードウルフ。合言葉をそろえると、それぞれの端末に自分のお題だけが表示されます。">
+<title>ワードウルフ（3〜6人用）</title>
+<meta name="description" content="3〜6人で遊ぶ、GMなしのワードウルフ。合言葉をそろえると、それぞれの端末に自分のお題だけが表示されます。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2312302f%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2710%27 fill=%27%23f6e9c4%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -22,7 +22,7 @@ button:disabled{opacity:.45;cursor:default}
 <style>
 header{position:relative;background:linear-gradient(#0b201f,#1d4a47);overflow:hidden}
 header svg{display:block;width:100%;height:clamp(210px,34vw,300px)}
-header .in{position:absolute;inset:0;padding-top:clamp(24px,5vw,44px)}header p{color:var(--soft);margin-top:10px;max-width:17em}
+header .in{position:absolute;inset:0;padding-top:clamp(10px,2vw,20px)}.home{display:inline-flex;align-items:center;min-height:44px;color:var(--soft);font-size:14px;font-weight:700}header p{color:var(--soft);margin-top:10px;max-width:17em}
 @media(max-width:760px){header{display:flex;flex-direction:column-reverse}header .in{position:static;width:100%}header p{max-width:none}header svg{height:190px}}
 </style>
 <header><svg viewBox="0 0 1000 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
@@ -32,18 +32,19 @@ header .in{position:absolute;inset:0;padding-top:clamp(24px,5vw,44px)}header p{c
 <path d="M722 212L727 160Q722 132 742 112L752 78L764 90Q782 72 806 50L800 78Q800 92 788 104Q790 128 806 150Q822 172 822 212L806 212L800 190L794 212Z" fill="#0b201f"/><path d="M820 210Q856 208 858 176Q838 192 816 186Z" fill="#0b201f"/>
 <g fill="#0f2c2a"><path d="M905 300V262H870L897 226H880L905 190H893L918 145L943 190H931L956 226H939L966 262H931V300Z"/><path d="M985 300V250H955L980 210H968L995 165L1020 210V300Z"/><path d="M590 300V275H565L585 248H573L598 212L623 248H611L631 275H606V300Z"/></g>
 <path d="M0 268Q250 240 520 272T1000 262V300H0Z" fill="#12302f"/></svg>
-<div class="in"><h1>ワードウルフ</h1><p>4人用・GMなし。ひとりだけお題が違います。</p></div></header>
+<div class="in"><a class="home" href="../index.html">ゲームセンターに戻る</a><h1>ワードウルフ</h1><p>3〜6人用・GMなし。ひとりだけお題が違います。</p></div></header>
 <main>
 <style>
 section{padding-block:26px}form{display:grid;gap:22px}label,legend{font-weight:700;padding:0;margin-bottom:8px;display:block}
 input{width:100%;background:var(--paper);color:var(--dark);border:0;padding:8px 16px;font-size:20px;font-weight:700}
-fieldset{border:0;padding:0;margin:0}.who{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px}.who span{font-weight:700}
+fieldset{border:0;padding:0;margin:0}.who{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px}.who span{font-weight:700}.num{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.num button{padding-inline:4px}
 [aria-pressed=true]{background:var(--moon);color:var(--dark);border-color:var(--moon)}
 small{display:block;font-size:14px;color:var(--soft);margin-top:8px}
 </style>
 <section id="setup"><form id="form">
-<div><label for="code">合言葉（4人とも同じもの）</label><input id="code" maxlength="30" autocomplete="off" placeholder="例：よるのもり"><small>通話で決めて、それぞれ自分の端末で入力します。</small></div>
-<fieldset><legend>4人の名前</legend><div class="who"><span>1番</span><input id="name0" maxlength="10" autocomplete="off" aria-label="1番の名前" placeholder="名前"><button type="button" id="n0" data-i="0">自分</button></div><div class="who"><span>2番</span><input id="name1" maxlength="10" autocomplete="off" aria-label="2番の名前" placeholder="名前"><button type="button" id="n1" data-i="1">自分</button></div><div class="who"><span>3番</span><input id="name2" maxlength="10" autocomplete="off" aria-label="3番の名前" placeholder="名前"><button type="button" id="n2" data-i="2">自分</button></div><div class="who"><span>4番</span><input id="name3" maxlength="10" autocomplete="off" aria-label="4番の名前" placeholder="名前"><button type="button" id="n3" data-i="3">自分</button></div><small>並び順は4人とも同じにして、自分の行の「自分」を押してください。</small></fieldset>
+<div><label for="code">合言葉（全員同じもの）</label><input id="code" maxlength="30" autocomplete="off" placeholder="例：よるのもり"><small>通話で決めて、それぞれ自分の端末で入力します。</small></div>
+<fieldset><legend>人数</legend><div class="num"><button type="button" id="k3">3人</button><button type="button" id="k4">4人</button><button type="button" id="k5">5人</button><button type="button" id="k6">6人</button></div><small>ウルフは何人で遊んでも1人です。途中で人数を変えたら、合言葉も新しくしてください。</small></fieldset>
+<fieldset><legend>全員の名前</legend><div class="who" id="row0"><span>1番</span><input id="name0" maxlength="10" autocomplete="off" aria-label="1番の名前" placeholder="名前"><button type="button" id="n0" data-i="0">自分</button></div><div class="who" id="row1"><span>2番</span><input id="name1" maxlength="10" autocomplete="off" aria-label="2番の名前" placeholder="名前"><button type="button" id="n1" data-i="1">自分</button></div><div class="who" id="row2"><span>3番</span><input id="name2" maxlength="10" autocomplete="off" aria-label="3番の名前" placeholder="名前"><button type="button" id="n2" data-i="2">自分</button></div><div class="who" id="row3"><span>4番</span><input id="name3" maxlength="10" autocomplete="off" aria-label="4番の名前" placeholder="名前"><button type="button" id="n3" data-i="3">自分</button></div><div class="who" id="row4"><span>5番</span><input id="name4" maxlength="10" autocomplete="off" aria-label="5番の名前" placeholder="名前"><button type="button" id="n4" data-i="4">自分</button></div><div class="who" id="row5"><span>6番</span><input id="name5" maxlength="10" autocomplete="off" aria-label="6番の名前" placeholder="名前"><button type="button" id="n5" data-i="5">自分</button></div><small>人数と並び順は全員同じにして、自分の行の「自分」を押してください。</small></fieldset>
 <button class="go" id="start" disabled>お題を配る</button></form></section>
 <style>
 .top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
@@ -54,7 +55,7 @@ small{display:block;font-size:14px;color:var(--soft);margin-top:8px}
 .time{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-top:24px}#clock{font-size:56px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}.time.end #clock{color:var(--red)}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .vote{border-top:2px solid #2b625c}ol{padding-left:1.4em;margin-block:12px 20px}li{margin-block:6px}
-.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px;margin-block:14px}.two button{font-size:20px;min-height:64px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));align-items:end;gap:10px;margin-block:14px}.two button{font-size:20px;min-height:64px;overflow-wrap:anywhere}
 .mine{background:var(--moon);color:var(--dark);border-radius:20px;padding:16px;text-align:center;margin-block:14px 20px}.mine strong{display:block;font-size:56px;font-weight:900;line-height:1.15;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .two input{text-align:center;letter-spacing:.1em}.bad{color:var(--red);font-weight:700}
 .bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin-block:10px;font-weight:700;overflow-wrap:anywhere}.bar i{display:block;height:22px;border-radius:8px;background:var(--red)}
@@ -63,7 +64,7 @@ small{display:block;font-size:14px;color:var(--soft);margin-top:8px}
 </style>
 <div id="game" hidden><section>
 <div class="top"><b id="round"></b><div class="row"><button id="prev">前の回</button><button id="quit">設定に戻る</button></div></div>
-<div class="check"><strong id="check"></strong><span>確認番号。4人とも同じなら準備完了です。違うときは合言葉か回がずれています。</span></div>
+<div class="check"><strong id="check"></strong><span>確認番号。全員同じなら準備完了です。違うときは合言葉か人数か回がずれています。</span></div>
 <button id="card" aria-live="polite"><span id="word"></span><span id="hint"></span></button>
 <div class="time" id="time"><div id="clock" role="timer">3:00</div><div class="row"><button class="go" id="run">話し合い開始</button><button id="plus">+1分</button><button id="reset">戻す</button></div></div>
 <small>お題は言わずに、質問や感想で探り合います。タイマーは端末ごとに動くので、「せーの」で押すか、1人が計ります。</small>
@@ -107,26 +108,27 @@ const Y=Object.fromEntries(`海 うみ|犬 いぬ|猫 ねこ|紅茶 こうちゃ
 /* 長音・小さい字・頭の「お」の違いは気にせず比べる */
 const kana=s=>{const k=norm(s).replace(/[ー\-〜~・、。!?「」]/g,'').replace(/[ぁぃぅぇぉっゃゅょ]/g,c=>String.fromCharCode(c.charCodeAt(0)+1));return k.length>2?k.replace(/^お/,''):k};
 const right=(w,g)=>[w,...(Y[w]||[])].some(x=>kana(x)===kana(g));
-const deal=(code,r)=>{const k=norm(code),o=T.map((t,i)=>[hash(k+'#t'+i),i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),p=T[o[(r-1)%T.length][1]],s=hash(k+'#s'+r)%2,w=hash(k+'#w4'+r)%4;return{wolf:w,words:[0,1,2,3].map(i=>p[i===w?1-s:s]),check:100+hash(k+'#c4'+r)%900}};
-let S={code:'',me:null,round:1,on:false,names:['','','',''],v:null},open=false,left=180,tick=null,until=0,ask=null;
+const deal=(code,r)=>{const k=norm(code),o=T.map((t,i)=>[hash(k+'#t'+i),i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),p=T[o[(r-1)%T.length][1]],s=hash(k+'#s'+r)%2,w=hash(k+'#w'+S.num+r)%S.num;return{wolf:w,words:all().map(i=>p[i===w?1-s:s]),check:100+hash(k+'#c'+S.num+r)%900}};
+const all=()=>Array.from({length:S.num},(_,i)=>i);
+let S={code:'',num:4,me:null,round:1,on:false,names:['','','','','',''],v:null},open=false,left=180,tick=null,until=0,ask=null;
 const save=()=>{try{localStorage.setItem('wolf3',JSON.stringify(S))}catch{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('wolf3'))||{})}catch{}
-while(S.names.length<4)S.names.push('');if(S.v&&S.v.o.length!==3)S.v=null;
+while(S.names.length<6)S.names.push('');if(S.v&&S.v.o.length!==S.num-1)S.v=null;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nm=i=>S.names[i].trim()||i+1+'番';
-const rest=i=>[0,1,2,3].filter(x=>x!==i);
+const rest=i=>all().filter(x=>x!==i);
 /* 4桁の番号に投票先を隠す。約9割の打ち間違いは無効になる */
-const read=(who,c)=>{const h=/^[1-9]\d{3}$/.test(c)?hash([norm(S.code),S.round,S.v.n,who,c].join('#v'))%30:9;return h<3?rest(who)[h]:null};
+const read=(who,c)=>{const h=/^[1-9]\d{3}$/.test(c)?hash([norm(S.code),S.round,S.v.n,who,c].join('#v'))%(10*(S.num-1)):9;return h<S.num-1?rest(who)[h]:null};
 const seal=pick=>{for(;;){const c=String(1000+Math.floor(Math.random()*9000));if(read(S.me,c)===pick)return c}};
-const fresh=n=>({n,pick:null,code:'',o:['','',''],g:'',step:'pick'});
+const fresh=n=>({n,pick:null,code:'',o:rest(0).map(()=>''),g:'',step:'pick'});
 const clock=()=>{$('clock').textContent=(left/60|0)+':'+String(left%60).padStart(2,'0');$('time').classList.toggle('end',left===0);$('run').textContent=tick?'一時停止':left===0?'時間です':'話し合い開始';$('run').disabled=left===0};
 const stop=()=>{clearInterval(tick);tick=null};
 const go=()=>{until=Date.now()+left*1000;tick=setInterval(()=>{left=Math.max(0,Math.ceil((until-Date.now())/1000));if(!left)stop();clock()},250)};
 const face=()=>{$('card').classList.toggle('open',open);$('word').textContent=open?deal(S.code,S.round).words[S.me]:'お題を見る';$('hint').textContent=open?'タップで隠す':'まわりに見られないようにタップ'};
 const unask=()=>{clearTimeout(ask);ask=null;$('show').textContent='投票を使わず答えを見る'};
-const form=()=>{[0,1,2,3].forEach(i=>$('n'+i).setAttribute('aria-pressed',S.me===i));$('start').disabled=!norm(S.code)||S.me===null};
+const form=()=>{[3,4,5,6].forEach(k=>$('k'+k).setAttribute('aria-pressed',S.num===k));[0,1,2,3,4,5].forEach(i=>$('row'+i).hidden=i>=S.num);all().forEach(i=>$('n'+i).setAttribute('aria-pressed',S.me===i));$('start').disabled=!norm(S.code)||S.me===null};
 const lab=()=>{const o=rest(S.me),g=o.map((w,j)=>read(w,S.v.o[j]));o.forEach((w,j)=>{const bad=S.v.o[j].length===4&&g[j]===null;$('e'+j).textContent=bad?'番号が違うようです。もう一度聞いてください。':''});$('count').disabled=g.includes(null);return g};
-const tally=()=>{const t=[0,0,0,0];t[S.v.pick]++;rest(S.me).forEach((w,j)=>t[read(w,S.v.o[j])]++);return t};
+const tally=()=>{const t=all().map(()=>0);t[S.v.pick]++;rest(S.me).forEach((w,j)=>t[read(w,S.v.o[j])]++);return t};
 const reveal=()=>{const d=deal(S.code,S.round);unask();stop();clock();$('show').hidden=true;$('answer').hidden=false;
  $('answer').innerHTML=`<h2>ウルフは${esc(nm(d.wolf))}</h2>`+d.words.map((w,i)=>`<p class="${i===d.wolf?'w':''}"><span>${esc(nm(i))}${i===S.me?'（あなた）':''}</span><span>${w}</span></p>`).join('')+'<button class="go" id="next">次の回へ</button>';$('next').onclick=()=>move(1)};
 let ac=null;
@@ -165,16 +167,16 @@ const show7=(win,done)=>{const f=$('fx'),B=[...$('reel').children],calm=matchMed
  at(win?7600:6300,()=>{$('bye').hidden=false;$('bye').focus()});
  $('bye').onclick=()=>{L.forEach(clearTimeout);halt();f.hidden=true;document.body.style.overflow='';if(ac){ac.close();ac=null}done()}};
 const vote=()=>{const v=S.v,b=$('ballot'),o=rest(S.me);save();
- if(v.step==='pick'){b.innerHTML=`${v.n>1?'<h3>再投票</h3>':''}<p>ウルフだと思う人を選びます。ほかの3人にはまだ見えません。</p><div class="two">${o.map(i=>`<button id="p${i}" aria-pressed="${v.pick===i}">${esc(nm(i))}</button>`).join('')}</div><button class="go" id="cast" ${v.pick===null?'disabled':''}>この人に投票する</button><small>決定すると変えられません。</small>`;
+ if(v.step==='pick'){b.innerHTML=`${v.n>1?'<h3>再投票</h3>':''}<p>ウルフだと思う人を選びます。ほかの人にはまだ見えません。</p><div class="two">${o.map(i=>`<button id="p${i}" aria-pressed="${v.pick===i}">${esc(nm(i))}</button>`).join('')}</div><button class="go" id="cast" ${v.pick===null?'disabled':''}>この人に投票する</button><small>決定すると変えられません。</small>`;
   o.forEach(i=>$('p'+i).onclick=()=>{v.pick=i;vote();$('p'+i).focus()});$('cast').onclick=()=>{v.code=seal(v.pick);v.step='codes';vote()};return}
- if(v.step==='codes'){b.innerHTML=`<div class="mine">あなたの投票番号<strong>${esc(v.code)}</strong>4人とも投票したら、読み上げてください</div><div class="two">${o.map((i,j)=>`<div><label for="c${j}">${esc(nm(i))}の番号</label><input id="c${j}" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(v.o[j])}"><small class="bad" id="e${j}" role="status"></small></div>`).join('')}</div><button class="go" id="count">開票する</button>`;
+ if(v.step==='codes'){b.innerHTML=`<div class="mine">あなたの投票番号<strong>${esc(v.code)}</strong>全員が投票したら、読み上げてください</div><div class="two">${o.map((i,j)=>`<div><label for="c${j}">${esc(nm(i))}の番号</label><input id="c${j}" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(v.o[j])}"><small class="bad" id="e${j}" role="status"></small></div>`).join('')}</div><button class="go" id="count">開票する</button>`;
   o.forEach((i,j)=>$('c'+j).oninput=e=>{const x=e.target.value.normalize('NFKC').replace(/\D/g,'').slice(0,4);if(!e.isComposing)e.target.value=x;v.o[j]=x;save();lab()});lab();$('count').onclick=()=>{v.step='open';vote()};return}
- const t=tally(),top=t.indexOf(Math.max(...t)),split=t.filter(x=>x===t[top]).length>1,d=deal(S.code,S.round),end=(w,why)=>`<h3>${w?'ウルフの勝ち':'市民3人の勝ち'}</h3><p>${why}</p>`;
- let h='<h3>開票結果</h3>'+t.map((n,i)=>`<div class="bar"><span>${esc(nm(i))}</span><i style="width:${n/4*100}%"></i><span>${n}票</span></div>`).join('');
+ const t=tally(),top=t.indexOf(Math.max(...t)),split=t.filter(x=>x===t[top]).length>1,d=deal(S.code,S.round),end=(w,why)=>`<h3>${w?'ウルフの勝ち':`市民${S.num-1}人の勝ち`}</h3><p>${why}</p>`;
+ let h='<h3>開票結果</h3>'+t.map((n,i)=>`<div class="bar"><span>${esc(nm(i))}</span><i style="width:${n/S.num*100}%"></i><span>${n}票</span></div>`).join('');
  if(split&&v.n===1)h+='<h3>最多票が並びました</h3><p>1分延長して、もう一度だけ投票します。</p><p><button class="go" id="again">延長して再投票</button></p>';
  else if(split)h+=end(true,'2回続けて最多票が並びました。');
  else if(top!==d.wolf)h+=end(true,`指名された${esc(nm(top))}は市民でした。`);
- else if(v.step==='open')h+=`<h3>${esc(nm(top))}はウルフでした</h3><p>市民のお題を当てれば逆転勝ちです。${esc(nm(top))}が答えを1つ言い、4人とも同じ言葉を入力して、「せーの」で押してください。</p><form id="gf"><div><label for="guess">市民のお題（ひらがな）</label><input id="guess" maxlength="20" autocomplete="off" autocapitalize="off" value="${esc(v.g)}"><small class="bad" id="ge" role="status"></small></div><button class="go">この答えで勝負</button></form><p style="margin-top:14px"><button id="snd" aria-pressed="${!S.mute}">演出の音：${S.mute?'なし':'あり'}</button></p>`;
+ else if(v.step==='open')h+=`<h3>${esc(nm(top))}はウルフでした</h3><p>市民のお題を当てれば逆転勝ちです。${esc(nm(top))}が答えを1つ言い、全員が同じ言葉を入力して、「せーの」で押してください。</p><form id="gf"><div><label for="guess">市民のお題（ひらがな）</label><input id="guess" maxlength="20" autocomplete="off" autocapitalize="off" value="${esc(v.g)}"><small class="bad" id="ge" role="status"></small></div><button class="go">この答えで勝負</button></form><p style="margin-top:14px"><button id="snd" aria-pressed="${!S.mute}">演出の音：${S.mute?'なし':'あり'}</button></p>`;
  else h+=end(v.step==='hit',v.step==='hit'?`「${esc(v.g)}」で大当たり。お題を当てて逆転しました。`:`「${esc(v.g)}」は外れ。市民がお題を守りきりました。`)+(v.step==='hit'?'<p><button id="replay">演出をもう一度見る</button></p>':'<p><button id="redo">打ち間違えたので入力し直す</button></p>');
  b.innerHTML=h;const on=(id,f)=>{if($(id))$(id).onclick=f};
  on('again',()=>{S.v=fresh(2);stop();left=60;clock();vote();$('time').scrollIntoView({block:'center'})});
@@ -185,7 +187,8 @@ const vote=()=>{const v=S.v,b=$('ballot'),o=rest(S.me);save();
 const draw=()=>{$('setup').hidden=S.on;$('game').hidden=!S.on;form();if(!S.on){$('code').value=S.code;S.names.forEach((n,i)=>$('name'+i).value=n);return}
  open=false;stop();left=180;unask();$('answer').hidden=true;$('show').hidden=false;$('round').textContent=`第${S.round}回・あなたは${nm(S.me)}`;$('prev').disabled=S.round===1;$('check').textContent=deal(S.code,S.round).check;face();clock();if(!S.v)S.v=fresh(1);vote()};
 $('code').oninput=e=>{S.code=e.target.value;S.round=1;S.v=null;form();save()};
-[0,1,2,3].forEach(i=>{$('n'+i).onclick=()=>{if(S.me!==i)S.v=null;S.me=i;form();save()};$('name'+i).oninput=e=>{S.names[i]=e.target.value;save()}});
+[3,4,5,6].forEach(k=>$('k'+k).onclick=()=>{if(S.num===k)return;S.num=k;S.round=1;S.v=null;if(S.me>=k)S.me=null;form();save()});
+[0,1,2,3,4,5].forEach(i=>{$('n'+i).onclick=()=>{if(S.me!==i)S.v=null;S.me=i;form();save()};$('name'+i).oninput=e=>{S.names[i]=e.target.value;save()}});
 $('form').onsubmit=e=>{e.preventDefault();if($('start').disabled)return;S.on=true;save();draw();scrollTo(0,0)};
 $('card').onclick=()=>{open=!open;face()};
 $('run').onclick=()=>{tick?stop():go();clock()};

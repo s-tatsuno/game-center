@@ -1,8 +1,0 @@
-node_modules/
-.firebase/
-*-debug.log
-*service-account*.json
-*firebase-adminsdk*.json
-.env
-__pycache__/
-.venv/

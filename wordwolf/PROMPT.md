@@ -7,7 +7,7 @@ CLAUDE.mdとdocs/を読んで、ワードウルフの通信版を作ってくだ
 
 - まず今のindex.htmlのテストを通し、現状が動くことを確認する
 - docs/realtime-design.mdの案に問題があれば、作る前に指摘する
-- Firebase Emulatorで、4人分の画面とセキュリティルールをテストする
+- Firebase Emulatorで、3〜6人分の画面とセキュリティルールをテストする
 - 本番のFirebaseにつなぐのは、エミュレーターで動いてから
 - 私がやる作業が出てきたら、画面の順番どおりに1つずつ教える
 - 今のindex.htmlはoffline.htmlとして残す
