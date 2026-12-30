@@ -195,8 +195,10 @@ const join=async()=>{
 
 /* お題を配る。この端末は一瞬だけ答えを知るが、画面にもログにも出さない */
 const deal=async()=>{
- const T=await topics(),r=meta.round+1,n=meta.num,used=new Set();
+ const key=stateKey(),T=await topics();if(stateKey()!==key)return;
+ const r=meta.round+1,n=meta.num,used=new Set();
  const past=await Promise.all(Array.from({length:meta.round},(_,i)=>get(R(`answer/${i+1}/pair`)).then(s=>s.val(),()=>null)));
+ if(stateKey()!==key)return; // 読んでいる間に、ほかの人が配り終えた
  past.slice(-(T.length-1)).forEach(x=>used.add(x));
  const free=T.map((_,i)=>i).filter(i=>!used.has(i)),pair=free[rand(free.length)],s=rand(2),w=rand(n),c=T[pair][s].word,o=T[pair][1-s].word;
  const more={['wolf/'+r]:String(w),['answer/'+r]:{citizen:c,wolf:o,pair}};

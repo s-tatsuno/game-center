@@ -113,7 +113,16 @@ def trouble(b, port, _):
     t = Table(b, port, 3)
     late = b.new_context().new_page()
     late.goto(t.url); late.wait_for_selector("text=満席です")
-    t.deal()
+    # お題の一覧を読むのが遅い端末が先に押しても、別の人が配った回を邪魔しない
+    slow, held = t.pages[2], []
+    slow.route("**/topics.json", lambda r: held.append(r))
+    slow.click("[data-do=deal]")
+    t.deal(by=(1,))
+    slow.evaluate("() => { window.closed = 0; new MutationObserver(() => { if (!document.querySelector('#card').classList.contains('open')) window.closed++ }).observe(document.querySelector('#card'), { attributes: true }) }")
+    assert held, "お題の一覧を読みに行っていない"
+    held[0].continue_()
+    slow.wait_for_timeout(1500)
+    assert slow.evaluate("window.closed") == 0 and slow.inner_text("#word") == t.words[2], "開いたカードが閉じた"
     late.wait_for_selector("text=ゲームの途中です")
     # 1人が時間を変えると全員に伝わり、残り1分以下では縮められない
     def clock(start):
