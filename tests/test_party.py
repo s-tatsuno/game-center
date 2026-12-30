@@ -108,6 +108,12 @@ def monosashi(b, origin, n, query="?emu"):
     assert q.evaluate("document.querySelector('#hint').keep && document.activeElement.id === 'hint'"), "入力欄が作り直された"
     q.press("#hint", "Enter")
     if size > 1:
+        # 1枚目を送っている間に、2枚目を同じ位置へ置いても消えない
+        q.evaluate("""() => { const tap = s => document.querySelector(s).click();
+            tap("[data-do=place][data-v='0']"); tap(".hand [data-v='1']"); tap("[data-do=place][data-v='0']") }""")
+        for x in t.pages:
+            on_table(x, 3)
+        q.click(".hand [data-v='0']")
         # 置いたら次のカードに移る。カードを切り替えても、たとえは混ざらない
         t.pages[1].wait_for_selector(".hand [data-v='1'][aria-pressed=true]"); assert t.pages[1].input_value("#hint") == ""
         q.click(".hand [data-v='1']"); assert q.input_value("#hint") == ""

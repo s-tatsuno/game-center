@@ -145,7 +145,7 @@ export function party({ game, shared, draw: drawGame, acts: gameActs = {}, taps 
     cards: b => lobby({ cards: +b.dataset.v }),
     ...Object.fromEntries(Object.entries(gameActs).map(([k, f]) => [k, b => f(g, b)])),
   };
-  /* 送信中に押された操作は、捨てずに順番に送る。同じボタンの連打は1回にまとめる。
+  /* 送信中に押された操作は、捨てずに順番に送る。同じボタンの連打は1回にまとめる（data-card が違えば別の操作）。
      待っている間に画面が次へ進んでいたら、古い画面での操作なので送らない */
   let queue = Promise.resolve(); const waiting = new Set();
   const run = (key, f) => {
@@ -155,7 +155,7 @@ export function party({ game, shared, draw: drawGame, acts: gameActs = {}, taps 
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.tap) { taps[b.dataset.tap](g, b); draw(); }
-    else if (b.dataset.do) run(b.dataset.do + (b.dataset.v || ''), () => acts[b.dataset.do](b));
+    else if (b.dataset.do) run([b.dataset.do, b.dataset.v, b.dataset.card].join(), () => acts[b.dataset.do](b));
     else if (b.dataset.num) {
       const k = +b.dataset.num;
       if (!roomId) { num = k; $('nums').innerHTML = nums(k); }

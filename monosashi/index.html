@@ -54,7 +54,7 @@ const play = g => {
   if (hand.round !== r) hand = { round: r, now: 0, drafts: Array.from({ length: size }, (_, k) => g.pub.hint[g.me]?.[k] || ''), first: g.pub.hint[g.me]?.[0] || '' };
   const now = hand.now, isNow = c => c.i === g.me && c.k === now, n = k => mine?.[k] ?? '…', placed = k => g.pub.place[g.me]?.[k] != null;
   const face = c => c.i !== g.me ? card(g, c, '？') : card(g, c, n(c.k), 'own' + (isNow(c) ? ' now' : ''), isNow(c) ? '' : `<button data-tap="pick" data-v="${c.k}">動かす</button>`);
-  const slot = k => `<li><button class="slot" data-do="place" data-v="${k}">${n(now)} を${placed(now) ? 'ここに移す' : 'ここに置く'}</button></li>`;
+  const slot = k => `<li><button class="slot" data-do="place" data-v="${k}" data-card="${now}">${n(now)} を${placed(now) ? 'ここに移す' : 'ここに置く'}</button></li>`;
   /* 選んでいるカードの両隣は、移しても変わらないので出さない */
   const at = o.findIndex(isNow), others = o.filter(c => !isNow(c)); let line = '';
   for (let k = 0; k <= others.length; k++) line += (k === at ? face(o[at]) : slot(k)) + (others[k] ? face(others[k]) : '');
@@ -85,7 +85,7 @@ const g = party({
   taps: { pick: (g, b) => choose(+b.dataset.v) },
   acts: {
     place: async (g, b) => {
-      const now = hand.now, p = order(g).filter(c => c.i !== g.me || c.k !== now).map(c => c.at), k = Math.min(+b.dataset.v, p.length), lo = p[k - 1] ?? (p[k] ?? 0) - 1024, hi = p[k] ?? lo + 1024;
+      const now = +b.dataset.card, p = order(g).filter(c => c.i !== g.me || c.k !== now).map(c => c.at), k = Math.min(+b.dataset.v, p.length), lo = p[k - 1] ?? (p[k] ?? 0) - 1024, hi = p[k] ?? lo + 1024;
       const next = Array.from({ length: g.meta.cards }, (_, x) => x).find(x => x !== now && g.pub.place[g.me]?.[x] == null);
       await g.put({ ['place/' + now]: lo + (hi - lo) * (.3 + Math.random() * .4) });   // 同時に同じ場所へ置いても重ならないよう、少しずらす
       if (next !== undefined && hand.now === now) { choose(next); g.redraw(); }           // まだ置いていないカードへ移る
